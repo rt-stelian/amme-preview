@@ -152,3 +152,11 @@ footer{padding-inline:5%}.hero>div>.tag{margin-bottom:74px}.hero p{margin:36px 0
 .map iframe{width:100%;height:260px;border:0;margin-top:16px;border-radius:14px}
 .profile .heading{margin:0 0 5px}
 .hero .offer{letter-spacing:-.025em}
+
+@media(max-width:959px){
+.hero>div{min-height:inherit}
+.hero>img{border-radius:0}
+}
+@media(min-width:960px){
+.panel .actions{position:sticky;bottom:0}
+}

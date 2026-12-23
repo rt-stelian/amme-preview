@@ -106,7 +106,8 @@ if(!pause)timer=setTimeout(()=>{history.replaceState({inside:true},'','#'+next);
 if(page==='book'&&s&&!s.action){
 let v=p[60+i],name=lang==='ru'?s.rus:s.exact
 label=p[108][1]
-body=tag(T('Serviciul ales','Твоя услуга'))+title(v[3])+`<strong>${v[4]}</strong>`+tag(T('În catalogul Stilio','В каталоге Stilio'))+para(T('Copiază denumirea, deschide Stilio și lipește-o în căutare. Alege acolo specialistul și ora, apoi confirmă.','Скопируй название и вставь его в поиск Stilio. Выбери там мастера и время, затем подтверди запись.'))+`<button class="btn copy" data-op="copy">${icon('copy')}<span>${name}</span></button><small role="status">${T('Apasă pentru a copia','Нажми, чтобы скопировать')}</small>`+btn(st,T('Deschide catalogul Stilio','Открыть каталог Stilio'),'cal','dark')+row('service/'+s.id,T('Înapoi la detalii','К описанию услуги'))+row('search',p[108][16])
+let groupLabel=['Hairstyle','Manichiură/Pedichiură','Hairstyle',['gene','duo'].includes(id)?T('Gene','Ресницы'):T('Sprâncene','Брови'),T('Machiaj','Макияж')][g]
+body=tag(T('Serviciul ales','Твоя услуга'))+title(v[3])+`<strong>${v[4]}</strong>`+tag(T('În catalogul Stilio','В каталоге Stilio'))+para(T('Copiază denumirea și lipește-o în căutarea Stilio. Deschide categoria „'+groupLabel+'”, selectează serviciul și continuă cu specialistul și ora. Confirmă în Stilio.','Скопируй название и вставь его в поиск Stilio. Открой раздел «'+groupLabel+'», выбери услугу, мастера и время. Подтверди запись в Stilio.'))+`<button class="btn copy" data-op="copy">${icon('copy')}<span>${name}</span></button><small role="status">${T('Apasă pentru a copia','Нажми, чтобы скопировать')}</small>`+para(T('Compară durata și tariful înainte de confirmare.','Сверь время и стоимость перед подтверждением.'))+row('service/'+s.id,T('Înapoi la detalii','К описанию услуги'))+row('search',p[108][16])
 action(st,T('Continuă în Stilio','Перейти в Stilio'))
 }
 if(page==='privacy'){
@@ -138,7 +139,7 @@ if(head.tagName==='H2'){let t=document.createElement('h1');t.className='heading'
 }
 document.title=(label?(page==='service'?p[60+i][3]:label)+' · ':'')+'AMME Hair & Nails Studio · '+p[52][2]
 if(location.hash){$('main').focus({preventScroll:true})}
-if(page==='book')note('booking_start',id)
+if(page==='book'&&window.pendingBooking!==id)note('booking_start',id)
 if(page==='service'&&s){
  let host=new URL('./'+lang+'/'+id+'.html',location.href)
  let share=document.createElement('button');share.className='btn';share.textContent=T('Distribuie serviciul','Поделиться услугой')
