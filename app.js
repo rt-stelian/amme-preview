@@ -2,12 +2,13 @@
 const $=q=>document.querySelector(q), tel='tel:+37378022111',st='https://booking.stilio.app/ro/L1_ujT',reviews='https://stilio.md/ro/salons/Amme-Hair-and-nail-studio',map='https://www.google.com/maps/search/?api=1&query=AMME%20Studio%20Mircea%20cel%20B%C4%83tr%C3%A2n%2013%2F2%20Chi%C8%99in%C4%83u&query_place_id=ChIJHewx8wt9yUARSBFVMUF5vG4',ig='https://www.instagram.com/amme_hairstudio/'
 const cats=['coloristica','manichiura','tunsori','sprancene','machiaj'],pics=['curls','nail','hair','eye','makeup'],staff=['mihaela','olga','elena','angela','brow','work'],works=['before','straight','curls','hair','nail','red','makeup','eye','pedi','hero'],menu=['search','quiz','gallery','team','reviews','tour','care','faq','contact']
 const icon=i=>`<svg aria-hidden="true"><use href="#${i}"/></svg>`,img=(k,alt='',cls='')=>`<img class="${cls} ${k}" alt="${alt}" src="assets/${k}.${k==='logo'?'png':'jpg'}" ${['hero','logo',...pics].includes(k)?'':'loading="lazy"'}>`,link=(to,text,cls='')=>`<a class="${cls}" ${to.startsWith('https:')?'target="_blank" rel="noopener noreferrer"':''} href="${/^(https:|tel:)/.test(to)?to:'#'+to}">${text}</a>`,btn=(to,t,i='',c='')=>link(to,(i?icon(i):'')+t,'btn '+c),row=(to,t,d='',k='')=>link(to,`${k?img(k):''}<span>${t}${d?`<small>${d}</small>`:''}</span><b>›</b>`,'row'),tag=t=>`<div class="tag">${t}</div>`,title=t=>`<h2>${t}</h2>`,para=t=>`<p>${t}</p>`,wrap=t=>`<div class="pad">${t}</div>`,fold=x=>x.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-zа-я0-9]/g,'')
-let lang=localStorage.getItem('amme-lang')==='ru'?'ru':'ro',timer,query='',pause=false
+let lang='ro',timer,query='',pause=false
+try{if(localStorage.getItem('amme-lang')==='ru')lang='ru'}catch{}
 const T=(ro,ru)=>lang==='ro'?ro:ru
 function render(){
 clearTimeout(timer)
 let [page,id,a,b]=location.hash.slice(1).split('/'),p=content[lang],h=p[0],m=p[1],n=Number(id)||0,body='',label='',to='search',cta=h.at(-1),s=catalog.find(x=>x.id===id),i=catalog.indexOf(s),g=cats.indexOf(s?.group)
-const cat=j=>row('cat/'+j,h[11+j*3],h[12+j*3],pics[j]),groups=pics.map((_,j)=>cat(j)).join(''),svc=x=>{let v=p[60+catalog.indexOf(x)];return row('service/'+x.id,v[3],v[4])},score=link('reviews',`<span>${icon('star')}${h[6]}</span><span>${icon('star')}${h[7]}</span>`,'score'),search=`<label class="search">${icon('search')}<input type="search" autocomplete="off" aria-label="${h[8]}" placeholder="${h[8]}"></label>`,consult='service/consult'
+const cat=j=>row('cat/'+j,h[11+j*3],h[12+j*3],pics[j]),groups=pics.map((_,j)=>cat(j)).join(''),svc=x=>{let v=p[60+catalog.indexOf(x)];return row('service/'+x.id,v[3],v[4])},score=link('reviews',`<span>${icon('star')}${h[6]}</span><span>${icon('star')}${h[7]}</span>`,'score'),search=`<label class="search">${icon('search')}<input type="search" autocomplete="off" aria-label="${h[8]}" placeholder="${innerWidth<365?T('Caută un serviciu','Поиск услуг'):h[8]}"></label>`,consult='service/consult'
 function action(target,t){to=target;cta=t}
 document.documentElement.lang=lang
 $('header').innerHTML=`<div class="bar"><button class="lang" data-op="lang">${h[0]}</button>${link('home',img('logo','AMME Hair & Nails Studio'),'brand')}<nav>${[0,2,3,4,8].map(j=>link(menu[j],[T('Servicii','Услуги'),'',T('Lucrări','Работы'),m[8],m[10],'','','',T('Contact','Контакты')][j])).join('')}</nav>${btn('search',h.at(-1),'cal','dark')}<button class="burger" aria-label="${m[1]}" data-op="menu">${icon(page==='menu'?'x':'menu')}</button></div>`
@@ -43,7 +44,7 @@ if(page==='tour'){
 let photos=['room','mirror','products','work','team'];if(!photos[n])n=0
 let next=n===4?'contact':'tour/'+(n+1),caption=T(['Bun venit în Ciocana','La AMME, în fața oglinzii','Îngrijire pentru părul tău','În timpul machiajului','Echipa care te întâmpină'],['Добро пожаловать на Чеканы','У зеркала в AMME','Уход за волосами','Макияж в процессе','Тебя встречает команда'])[n]
 label=m[12];body=`<div class="film">${img(photos[n],caption)}<progress value="${n+1}" max="5"></progress>${title(caption)}<button data-op="pause">${pause?T('Reia','Продолжить'):T('Pauză','Пауза')}</button>${link(next,T('Continuă →','Дальше →'))}</div>`
-if(!pause)timer=setTimeout(()=>location.replace('#'+next),4000)
+if(!pause)timer=setTimeout(()=>{history.replaceState({inside:true},'','#'+next);render();window.scrollTo(0,0)},4000)
 }else if(['book','slot','check'].includes(page)&&s&&!s.action){
 let v=p[108],w=p[60+i],names=[v[10],...(id==='semi'?['Elena']:id==='consult'?['Olga','Mihaela']:[])],who=names[Number(a)]||names[0],slot=p[150],check=p[151]
 if(page==='book'){
@@ -95,12 +96,13 @@ if(anchor&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
 e.preventDefault()
 let dest=anchor.getAttribute('href')
 if(dest==='#search')query=''
-if(dest!==location.hash){history.replaceState({...history.state,y:scrollY},'');history.pushState({inside:true},'',dest)}
+if(dest==='#tour')pause=matchMedia('(prefers-reduced-motion: reduce)').matches
+if(location.hash==='#menu')history.replaceState({inside:true},'',dest);else if(dest!==location.hash){history.replaceState({...history.state,y:scrollY},'');history.pushState({inside:true},'',dest)}
 render();window.scrollTo(0,0);return
 }
-if(op==='lang'){lang=lang==='ro'?'ru':'ro';localStorage.setItem('amme-lang',lang);render()}
+if(op==='lang'){lang=lang==='ro'?'ru':'ro';try{localStorage.setItem('amme-lang',lang)}catch{};render()}
 if(op==='back'||op==='menu'&&location.hash==='#menu')back()
-else if(op==='menu'){history.pushState({inside:true},'','#menu');render();window.scrollTo(0,0)}
+else if(op==='menu'){history.replaceState({...history.state,y:scrollY},'');history.pushState({inside:true},'','#menu');render();window.scrollTo(0,0)}
 if(op==='pause'){pause=!pause;render()}
 if(op==='copy'){let el=$('.copy span'),message=$('[role=status]');try{await navigator.clipboard.writeText(el.textContent);message.textContent=T('Denumire copiată','Название скопировано')}catch{let r=document.createRange();r.selectNodeContents(el);let sel=getSelection();sel.removeAllRanges();sel.addRange(r);message.textContent=T('Copiază textul selectat','Скопируй выделенный текст')}}
 })
