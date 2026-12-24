@@ -1,6 +1,6 @@
 'use strict'
 // AMME • Materialele echipei din 24.12.2026. Textele se aleg la fiecare schimbare a limbii.
-const bookingURL='https://booking.stilio.app/ro/L1_ujT'
+const bookingFor=l=>'https://stilio.md/'+l+'/salons/Amme-Hair-and-nail-studio/booking'
 const whatsappURL='https://wa.me/37378022111'
 const whatsappButton=()=>btn(whatsappURL,T('Scrie pe WhatsApp','Написать в WhatsApp'))
 const mailAddress='mariabeautycenter95@gmail.com'
@@ -71,7 +71,7 @@ function staffPage(n,chosen,svc,p) {
     strip('staff'+n,T('Portofoliu','Портфолио'))+
     row('gallery/'+specialist.gallery,galleryTitle,p[0][11+specialist.cat*3],pics[specialist.cat])+
     title(T('Servicii și prețuri','Услуги и цены'))+services+row('cat/'+specialist.cat,T('Toată categoria','Вся категория'),p[0][11+specialist.cat*3])+
-    para(T('Verifică în Stilio ce ore sunt disponibile pentru serviciul ales sau sună la studio.','Проверь свободное время для выбранной услуги в Stilio или позвони в студию.'))+btn(bookingURL,T('Verifică în Stilio','Посмотреть в Stilio'),'cal')
+    para(T('Verifică în Stilio ce ore sunt disponibile pentru serviciul ales sau sună la studio.','Проверь свободное время для выбранной услуги в Stilio или позвони в студию.'))+btn(bookingFor(lang),T('Verifică în Stilio','Посмотреть в Stilio'),'cal')
 }
 function storyPage(){
   return img('room',studioName,'cover')+title(T('Din 2023, de la ERA la AMME','От ERA к AMME с 2023 года'))+
@@ -117,7 +117,7 @@ function afterPage(){
 }
 function visitPage(){
   return title(T('Înainte de vizită','Перед визитом'))+para(studioHours()+' · '+T('lângă Braus Mall','рядом с Braus Mall'))+
-    btn(bookingURL,T('Programează-te în Stilio','Записаться в Stilio'),'cal','dark')+whatsappButton()+btn(ig,T('Scrie pe Instagram','Написать в Instagram'),'ig')+
+    btn(bookingFor(lang),T('Programează-te în Stilio','Записаться в Stilio'),'cal','dark')+whatsappButton()+btn(ig,T('Scrie pe Instagram','Написать в Instagram'),'ig')+
     tag(T('În aceeași vizită','За один визит'))+para(combos())+
     tag(T('Plata în studio','Оплата в студии'))+para(payment())+
     tag(T('Avans la programare','Предоплата при записи'))+para(advance())+tag(T('Vouchere','Сертификаты'))+para(voucher())+para(gift())+btn(ig,T('Întreabă despre vouchere','Узнать о сертификатах'),'ig')+row('cat/0',T('Vezi serviciile de coloristică','Услуги окрашивания'),'','curls')+
@@ -128,7 +128,7 @@ function visitPage(){
 function faqPage(){
  const go=(d,label)=>link(d,label,'accent')
  const price=(key)=>{const v=content[lang][60+catalog.findIndex(s=>s.id===key)];return go('service/'+key,v[3]+' · '+v[4].split('·')[0].trim())}
- const phone=go(tel,'078 022 111'),book=go(bookingURL,T('Programare online','Онлайн-запись')),more=go('visit',visitTitle())
+ const phone=go(tel,'078 022 111'),book=go(bookingFor(lang),T('Programare online','Онлайн-запись')),more=go('visit',visitTitle())
  const igLink=go(ig,'@amme_hairstudio')
  const hours=info(T('Care este programul?','Какой у вас график?'),T('Te așteptăm de luni până duminică, între 10:00 și 19:00.','Ждём тебя с понедельника по воскресенье с 10:00 до 19:00.'),book)
  return title(T('Ce vrei să afli?','Что хочешь узнать?'))+
@@ -143,10 +143,10 @@ function faqPage(){
   info(T('Spălarea și aranjarea sunt incluse?','Входят ли мытьё и укладка в цену?'),T('Da, la fiecare tunsoare și vopsire.','Да, при любой стрижке и окрашивании.'))+
   info(T('Cât costă vopsirea într-o nuanță?','Сколько стоит окрашивание в один тон?'),T('Confirmăm prețul în funcție de lungimea și densitatea părului. ','Стоимость уточняем с учётом длины и густоты волос. ')+dye(),price('nuanta'))+
   info(T('Cu ce vopsele lucrați?','Какие красители вы используете?'),'Keune, Tempting '+T('și','и')+' Viart.',go('care',T('Produse și îngrijire','Средства и уход')))+
-  info(T('Faceți AirTouch?','Вы делаете AirTouch?'),T('Da, costă între 4.000 și 7.000 MDL, în funcție de complexitatea lucrării.','Да, от 4 000 до 7 000 MDL в зависимости от сложности.'),price('airtouch'))+
-  info(T('Cât costă balayage?','Сколько стоит балаяж?'),T('Între 3.500 și 6.000 MDL. Discutăm nuanța și etapele la consultație.','От 3 500 до 6 000 MDL. Оттенок и этапы обсудим на консультации.'),price('balayage'))+
+  info(T('Faceți AirTouch?','Вы делаете AirTouch?'),T('Da. Estimarea este de 4.000–7.000 MDL. Vopseaua se achită separat, după consum.','Да. Ориентировочная стоимость от 4 000 до 7 000 MDL. Краситель оплачивается отдельно по расходу.'),price('airtouch'))+
+  info(T('Cât costă balayage?','Сколько стоит балаяж?'),T('Estimativ 3.500–6.000 MDL. Vopseaua se achită separat, după consum.','Ориентировочно от 3 500 до 6 000 MDL. Краситель оплачивается отдельно по расходу.'),price('balayage'))+
   info(T('Pot primi o estimare după fotografii?','Можно оценить стоимость по фото?'),estimate(),igLink)+
-  info(T('Am nevoie de consultație?','Нужна ли консультация?'),T('Înainte de o vopsire complexă o recomandăm pentru a evalua părul și a stabili rezultatul posibil. ','Перед сложным окрашиванием мы рекомендуем оценить состояние волос и обсудить возможный результат. ')+freeConsult(),price('consult'))+
+  info(T('Am nevoie de consultație?','Нужна ли консультация?'),T('La o vopsire complexă începem cu o consultație pentru a evalua părul, a stabili etapele și a estima costul. ','Перед сложным окрашиванием мы начинаем с консультации, чтобы оценить состояние волос, обсудить этапы и стоимость. ')+freeConsult(),price('consult'))+
   info(T('Pot trece de la brunet la blond într-o singură vizită?','Можно выйти из тёмного цвета в блонд за один визит?'),T('Depinde de starea părului și de istoricul vopsirilor. Uneori avem nevoie de mai multe ședințe.','Зависит от состояния волос и предыдущих окрашиваний. Иногда нужно несколько визитов.'),price('blond'))+
   info(T('Faceți corecții de culoare?','Вы исправляете цвет волос?'),T('Da. Înainte de procedură, colorista trebuie să evalueze părul.','Да. Перед процедурой колористу нужно оценить состояние волос.'),price('corectare'))+
   info(T('Cât costă testul pe șuviță?','Сколько стоит тест на пряди?'),strand(),price('test'))+

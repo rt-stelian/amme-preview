@@ -58,7 +58,7 @@ const filmIDs=['welcome','life','process','results','nails']
 const placeIDs=['street','interior','brands','tools','people']
 function albumLink(id){
  const [label,items]=collection()[id],cover=items[featured[id]||0]
- return link('album/'+id,studioImg(cover,'')+'<span>'+label+'<small>'+items.length+'</small></span>','album-link')
+ return link('album/'+id,studioImg(cover,label)+'<span>'+label+'<small>'+items.length+'</small></span>','album-link')
 }
 const albumGrid=ids=>'<div class="album-grid">'+ids.map(albumLink).join('')+'</div>'
 const viewAlbums=()=>row('photos',photoTitle(),T('Intrare, interior, echipă și produse','Вход, интерьер, команда и средства'),'room')
@@ -72,7 +72,7 @@ function tiles(id,items,offset=0){
  const [name]=collection()[id]
  return '<div class="media-tiles">'+items.map((slot,j)=>{
   const caption=name+' · '+(offset+j+1)
-  return '<button type="button" data-album="'+id+'" data-index="'+(offset+j)+'" aria-label="'+(movie(slot)?T('Redă','Смотреть'):T('Mărește','Открыть'))+' '+caption+'">'+studioImg(slot,'')+(movie(slot)?'<span aria-hidden="true">▶</span>':'')+'</button>'
+  return '<button type="button" data-album="'+id+'" data-index="'+(offset+j)+'" aria-label="'+(movie(slot)?T('Redă','Смотреть'):T('Mărește','Открыть'))+' '+caption+'">'+studioImg(slot,caption)+(movie(slot)?'<span aria-hidden="true">▶</span>':'')+'</button>'
  }).join('')+'</div>'
 }
 function showsAlbum(id){
@@ -137,7 +137,7 @@ function mediaDialog(id,position){
  move(0)
  box.showModal()
 }
-document.addEventListener('click',e=>{
+if(typeof document!=='undefined')document.addEventListener('click',e=>{
  const item=e.target.closest('[data-album]')
  if(item)mediaDialog(item.dataset.album,Number(item.dataset.index))
 })

@@ -1,0 +1,30 @@
+# AMME Hair & Nails Studio
+
+GitHub Pages servește varianta de test din rădăcină. Fiecare pagină este HTML complet, cu noindex. Păstrează acest mod pe GitHub. Pentru a regenera paginile, modifică sursele JavaScript de la rădăcină și rulează din rădăcina depozitului comenzile de mai jos. Fișierele HTML sunt generate.
+
+```sh
+node _tools/build.cjs preview
+node _tools/search.cjs
+node _tools/routes.cjs
+python3 _tools/verify.py . preview
+python3 _tools/media.py .
+```
+
+Generatorul și testele de căutare și navigare folosesc Node.js 20 sau mai recent. Verificatorul HTML necesită Python 3.10+. Pentru fișierele media sunt necesare Pillow, ffprobe și ffmpeg. Pentru proba suplimentară de browser rulează `node _tools/ui.cjs` într-un mediu cu Playwright și Chromium. Testul servește doar pe localhost și nu trimite rezervări. La schimbarea fișierelor media, actualizează _tools/dimensions.json cu `python3 _tools/media.py . --write-dimensions`. La o revizie nouă schimbă și versiunea resurselor din build.cjs.
+
+## Export separat pentru amme.md
+
+```sh
+node _tools/build.cjs production ../amme-export
+python3 _tools/verify.py ../amme-export production
+```
+
+Exportul se face într-un director separat, curat. Include sitemap, robots și reguli 301 în _redirects. Pe o găzduire care nu interpretează _redirects, configurează aceleași trei redirecționări la server. Verifică adresele vechi cu și fără bara finală, răspunsul 301 și destinația finală cu răspuns 200. Nu activa conversia automată a tuturor adreselor .html la alte adrese fără a actualiza și URL-urile canonice. Fiecare pagină are variante în ambele limbi, legate reciproc. Adresele vechi ale aplicației cu #service și parametrul lang sunt acceptate de site.js.
+
+## Măsurare
+
+Acțiunile emit local evenimente amme:metric. Căutările și datele de contact ale vizitatorilor nu se trimit. Evenimentele pot fi preluate din dataLayer doar când acesta există și integrarea de consimțământ a site-ului setează window.ammeAnalyticsConsent la true. Nu se încarcă trackere în această versiune. Evenimentele sunt amme_service_view, amme_booking_start, amme_booking_out, amme_left_before_stilio, amme_empty_search, amme_call, amme_directions, amme_profile și amme_message. În rapoarte, separă ieșirea spre catalog de confirmarea în Stilio.
+
+## La trecerea pe domeniul final
+
+Verifică orarul și tarifele care se confirmă la telefon cu studioul. Verifică apoi legăturile, alegerea limbii și accesul crawlerelor pe domeniul final. Controlează sitemap și paginile de servicii din Search Console, apoi testează pe mobil. Publicarea de pe GitHub Pages nu schimbă domeniul amme.md.
