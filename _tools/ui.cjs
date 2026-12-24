@@ -19,6 +19,18 @@ async function run(){
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined})
  const files=['index.html',...['ro','ru'].flatMap(l=>fs.readdirSync(path.join(base,l)).filter(f=>f.endsWith('.html')).map(f=>l+'/'+f))]
  let cases=0
+ async function checkLinkNames(p){
+  const unnamed=await p.getByRole('link',{name:/^\s*$/}).evaluateAll(ls=>ls.map(a=>a.getAttribute('href')))
+  assert.deepEqual(unnamed,[],p.url()+' unnamed links: '+unnamed.join(', '))
+  if(await p.locator('body[data-route="home"]').count()){
+   const section=p.locator('.below')
+   const care=section.locator('a[data-route="care"]')
+   assert.equal(await care.count(),1)
+   const title=await p.locator('html').getAttribute('lang')==='ru'?/^Гигиена и средства/:/^Igienă și produse/
+   assert.equal(await section.getByRole('link',{name:title}).count(),1)
+   assert.ok(await care.locator('img').isVisible())
+  }
+ }
  async function page(w){
   const p=await b.newPage({viewport:{width:w,height:w<500?780:900},reducedMotion:'reduce',hasTouch:w<600})
   await p.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort())
@@ -72,20 +84,22 @@ async function run(){
   await p.goto(origin+'ro/servicii.html')
   await p.fill('input','zzzz')
   assert.ok((await sel('#results').innerText()).includes('Niciun rezultat'))
-  for(const w of [320,375,390,768,1024,1440]){
+  for(const w of [320,375,390,768,959,960,1024,1440]){
    for(const file of ['index.html','ru/index.html','ro/airtouch.html','ru/consult.html','ro/manichiura-pedichiura.html','ru/contact.html','ro/lucrari.html','ru/intrebari.html','ro/echipa.html']){
     await p.goto(origin+file,{waitUntil:'domcontentloaded'})
     await quick(w,w>680?930:790)
+    await checkLinkNames(p)
     if(debug&&w===1440&&file==='index.html')await p.screenshot({path:debug+'desk.png'})
     if(debug&&w===375&&file==='ro/airtouch.html')await p.screenshot({path:debug+'air.png'})
    }
   }
   console.log('navigation, metadata, booking, search, keyboard, mobile/desktop OK',cases)
   let checked=0
-  await Promise.all([320,390,1440].map(async(w,i)=>{
+  await Promise.all([320,390,1440].map(async w=>{
     const page1=await page(w)
-    for(const f of files.filter((_,j)=>j%3===i)){
+    for(const f of files){
      await page1.goto(origin+f,{waitUntil:'domcontentloaded'})
+     await checkLinkNames(page1)
      const m=await page1.evaluate(()=>({h:document.querySelectorAll('main h1').length,meta:document.querySelectorAll('meta[name=description]').length,route:document.body.dataset.route,x:document.documentElement.scrollWidth-innerWidth,lang:document.documentElement.lang,href:document.querySelector('link[rel=canonical]').href}))
      if(m.x>0||m.h!==1||m.meta!==1||!m.href.endsWith(f.replace(/index\.html$/,''))||m.lang!==(f.startsWith('ru/')?'ru':'ro'))failed.push([f,m])
      checked++

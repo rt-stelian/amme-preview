@@ -18,6 +18,13 @@ for(const lang of ['ro','ru']){
   assert.doesNotMatch(meta+body,/undefined|\[object Object\]/,route)
   const json=JSON.parse(meta.match(/ld\+json">(.+?)<\/script>/)[1])
   const service=json['@graph'].find(s=>s['@type']==='Service')
+  if(route==='home'){
+   const cards=main.split('<section class="below">')[1].split('</section>')[0]
+   const care=[...cards.matchAll(/<a [^>]*data-route="care"[^>]*>(.*?)<\/a>/gs)]
+   assert.equal(care.length,1,lang+' must have one care link in the home cards')
+   const name=care[0][1].replace(/<[^>]+>/g,'').trim()
+   assert.ok(name.startsWith(lang==='ro'?'Igienă și produse':'Гигиена и средства'),lang+' care text must not depend on the image')
+  }
   if(route.startsWith('service/')){
    assert.ok(service?.name&&main.includes(service.name),route)
    assert.ok(meta.includes('/'+lang+'/'+route.slice(8)+'.html'),route)
