@@ -25,6 +25,11 @@ for(const lang of ['ro','ru']){
   if(route.startsWith('book/')){
    assert.ok(dock.includes('https://stilio.md/'+lang+'/salons/Amme-Hair-and-nail-studio/booking'))
    assert.match(main,/data-op="copy"/)
+   if(route==='book/consult'){
+     assert.match(main.replace(/\s+/g," "),lang==='ro'?/Gratuită · 15 min/:/Бесплатно · 15 мин/)
+     assert.doesNotMatch(main,/500 MDL|avans|предоплат/i)
+     assert.match(main,lang==='ro'?/Testul pe șuviță/:/Тест на пряди/)
+   }else assert.match(main,lang==='ro'?/avans/:/предоплат/i)
   }
   for(const [,name] of body.matchAll(/<img [^>]*src="\.\.\/([^"]+)"/g))assert.ok(fs.existsSync(path.join(folder,name)),name)
   for(const [,r] of body.matchAll(/data-route="([^"]+)"/g))assert.ok(fs.existsSync(path.join(folder,pathFor(stablePage(r),lang))),route+' '+r)

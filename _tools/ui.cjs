@@ -32,7 +32,7 @@ async function run(){
   const sel=x=>p.locator(x).first()
   const nav=async r=>{await sel('main a[data-route="'+r+'"]').click()}
   const quick=async(w,h)=>{await p.setViewportSize({width:w,height:h});const m=await p.evaluate(()=>({x:document.documentElement.scrollWidth-innerWidth,h:document.querySelectorAll('main h1').length,route:document.body.dataset.route,lang:document.documentElement.lang}))
-    assert.equal(m.x,0,JSON.stringify(m));assert.equal(m.h,1,JSON.stringify(m)); cases++}
+    assert.ok(m.x<=0,JSON.stringify(m));assert.equal(m.h,1,JSON.stringify(m)); cases++}
   await quick(390,844)
   if(debug)await p.screenshot({path:debug+'home.png'})
   await p.locator('input').tap()
@@ -60,6 +60,7 @@ async function run(){
   await p.locator('.dock a').last().tap()
   assert.match(await p.locator('.dock a').last().getAttribute('href'),/stilio.md\/ru\/.*booking/)
   assert.ok(await p.locator('.copy').isVisible())
+  assert.doesNotMatch(await p.locator('main').innerText(),/500 MDL|предоплат/i)
   await p.locator('.lang').tap()
   assert.match(await p.locator('.dock a').last().getAttribute('href'),/stilio.md\/ro\/.*booking/)
   await p.goto(origin+'?v=4&lang=ru#service/airtouch')
@@ -86,7 +87,7 @@ async function run(){
     for(const f of files.filter((_,j)=>j%3===i)){
      await page1.goto(origin+f,{waitUntil:'domcontentloaded'})
      const m=await page1.evaluate(()=>({h:document.querySelectorAll('main h1').length,meta:document.querySelectorAll('meta[name=description]').length,route:document.body.dataset.route,x:document.documentElement.scrollWidth-innerWidth,lang:document.documentElement.lang,href:document.querySelector('link[rel=canonical]').href}))
-     if(m.x||m.h!==1||m.meta!==1||!m.href.endsWith(f.replace(/index\.html$/,''))||m.lang!==(f.startsWith('ru/')?'ru':'ro'))failed.push([f,m])
+     if(m.x>0||m.h!==1||m.meta!==1||!m.href.endsWith(f.replace(/index\.html$/,''))||m.lang!==(f.startsWith('ru/')?'ru':'ro'))failed.push([f,m])
      checked++
     }
   }))

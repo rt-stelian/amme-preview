@@ -9,7 +9,7 @@ if(!preview && (dest===source||dest.startsWith(source+path.sep)))throw Error('Pr
 const root=preview?'https://rt-stelian.github.io/amme-preview/':'https://amme.md/'
 const read=name=>fs.readFileSync(path.join(source,name),'utf8')
 function write(name,str){const out=path.join(dest,name);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,str)}
-const version='20261224-seo.1'
+const version='20261224-seo.2'
 const symbols=read('_tools/icons.svg')
 const headFiles=['content.js','search.js','studio.js','albums.js','sizes.js','seo.js','app.js','site.js']
 const sizes='const mediaSizes='+JSON.stringify(JSON.parse(read('_tools/dimensions.json')))+'\n'
