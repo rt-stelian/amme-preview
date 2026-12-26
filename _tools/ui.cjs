@@ -37,7 +37,7 @@ async function run(){
   p.on('pageerror',e=>{console.error('JS',e.message,p.url());failed.push(e.message)})
   p.setDefaultTimeout(3000)
   // Bara pentru cookie-uri are propriul test, consent.cjs.
-  await p.addInitScript(()=>localStorage.setItem('amme-analytics',JSON.stringify({ok:false,at:Date.now()})))
+  await p.addInitScript(()=>localStorage.setItem('amme-analytics',JSON.stringify({v:2,stats:false,ads:false,at:Date.now()})))
   return p
  }
  try{
