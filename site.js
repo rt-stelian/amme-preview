@@ -45,6 +45,7 @@ function draw(focus=false){
    const holder=$(selector);holder.innerHTML=value
  }
  if(focus)$('main').focus({preventScroll:true})
+ consentBar();pageSeen()
  if(page==='service'&&s)note('service_view',id)
  let mapBox=$('.map')
 if(mapBox)mapBox.ontoggle=()=>{if(mapBox.open&&!mapBox.querySelector('iframe')){let frame=document.createElement('iframe');frame.title=p[52][3];frame.src='https://maps.google.com/maps?q='+encodeURIComponent('AMME Studio Mircea cel Bătrân 13/2 Chișinău')+'&hl='+lang+'&output=embed';frame.referrerPolicy='no-referrer';mapBox.append(frame)}}

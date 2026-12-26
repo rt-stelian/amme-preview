@@ -89,7 +89,7 @@ function seoInfo(r,heading,body){
  story:T('Povestea AMME Hair & Nails Studio, de la ERA Hair Studio la salonul din Ciocana, deschis la 8 octombrie 2026 pe bd. Mircea cel Bătrân 13/2.','История AMME Hair & Nails Studio от ERA Hair Studio до открытия салона на Чеканах 8 октября 2026 года на бульваре Мирча чел Бэтрын 13/2.'),
  reviews:T('Experiențele clientelor AMME din Chișinău, rezumate pe servicii. Citește recenziile pe Google Maps și Stilio și vezi portofoliile echipei.','Отзывы клиентов AMME в Кишинёве по услугам. Перейди к отзывам в Google Maps и Stilio, посмотри работы мастеров и выбери услугу.'),
  after:T('Întrebări după o vizită la AMME în Ciocana. Află cum poți discuta cu echipa despre rezultatul obținut și opțiunile de corecție.','Вопросы после визита в AMME на Чеканах. Узнай, как связаться с мастером, обсудить результат и уточнить возможность коррекции.'),
- privacy:T('Informații despre căutarea locală pe site-ul AMME, legăturile spre servicii externe, programările în Stilio și contactul studioului.','Как работает поиск на сайте AMME и куда ведут внешние ссылки. Информация о записи через Stilio и контакты студии.')
+ privacy:T('Informații despre căutarea locală și cookie-urile de pe site-ul AMME, legăturile spre servicii externe, programările în Stilio și contactul studioului.','Как работают поиск и cookie на сайте AMME и куда ведут внешние ссылки. Информация о записи через Stilio и контакты студии.')
  })
  if(type==='album'&&listed(r)){
   const count=collection()[k][1].length
