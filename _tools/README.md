@@ -10,7 +10,7 @@ python3 _tools/verify.py . preview
 python3 _tools/media.py .
 ```
 
-Generatorul și testele de căutare și navigare folosesc Node.js 20 sau mai recent. Verificatorul HTML necesită Python 3.10+. Pentru fișierele media sunt necesare Pillow, ffprobe și ffmpeg. Pentru proba suplimentară de browser rulează `node _tools/ui.cjs` într-un mediu cu Playwright și Chromium. Testul servește doar pe localhost și nu trimite rezervări. La schimbarea fișierelor media, actualizează _tools/dimensions.json cu `python3 _tools/media.py . --write-dimensions`. La o revizie nouă schimbă și versiunea resurselor din build.cjs.
+Generatorul și testele de căutare și navigare folosesc Node.js 20 sau mai recent. Verificatorul HTML necesită Python 3.10+. Pentru fișierele media sunt necesare Pillow, ffprobe și ffmpeg. `node _tools/consent.cjs` verifică acordul pentru cookie-uri și evenimentele, cu răspunsuri simulate de la Google. Pentru proba suplimentară de browser rulează `node _tools/ui.cjs` într-un mediu cu Playwright și Chromium. Testul servește doar pe localhost și nu trimite rezervări. La schimbarea fișierelor media, actualizează _tools/dimensions.json cu `python3 _tools/media.py . --write-dimensions`. La o revizie nouă schimbă și versiunea resurselor din build.cjs.
 
 ## Linkurile de programare
 
@@ -33,7 +33,13 @@ wrangler.jsonc publică folderul ../amme-export ca Worker cu fișiere statice, c
 
 ## Măsurare
 
-Acțiunile emit local evenimente amme:metric. Căutările și datele de contact ale vizitatorilor nu se trimit. Evenimentele pot fi preluate din dataLayer doar când acesta există și integrarea de consimțământ a site-ului setează window.ammeAnalyticsConsent la true. Nu se încarcă trackere în această versiune. Evenimentele sunt amme_service_view, amme_booking_out, amme_empty_search, amme_call, amme_directions, amme_profile și amme_message. În rapoarte, separă ieșirea spre catalog de confirmarea în Stilio.
+Google Analytics 4 este în analytics.js și pornește doar după ce vizitatorul apasă „Accept”. Până atunci nu se încarcă nimic de la Google Analytics și nu se scrie niciun cookie. Alegerea se păstrează un an în localStorage (amme-analytics) și se poate schimba pe pagina de confidențialitate. Consimțământul pentru reclame rămâne mereu refuzat.
+
+Completează gaID cu ID-ul fluxului web (G-…) din proprietatea salonului. Cât timp e gol, pe amme.md nu apare întrebarea. Pe GitHub Pages și pe adresa de probă workers.dev întrebarea apare, dar nu se trimite nimic, ca testele să nu intre în statistici.
+
+În GA4, la fluxul web, dezactivează „Page changes based on browser history events” din Enhanced measurement. Site-ul trimite singur page_view la fiecare pagină, altfel vizitele s-ar număra de două ori.
+
+Evenimente: amme_booking_out (ieșire spre programarea Stilio), amme_call, amme_directions, amme_message (Instagram sau WhatsApp), amme_profile (profilul Stilio), amme_service_view și amme_empty_search. Parametri: service_id și site_language. Textul căutărilor și datele de contact nu se trimit. O apăsare pe programare nu înseamnă o programare confirmată în Stilio.
 
 ## La trecerea pe domeniul final
 

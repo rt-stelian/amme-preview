@@ -9,9 +9,9 @@ if(!preview && (dest===source||dest.startsWith(source+path.sep)))throw Error('Pr
 const root=preview?'https://rt-stelian.github.io/amme-preview/':'https://amme.md/'
 const read=name=>fs.readFileSync(path.join(source,name),'utf8')
 function write(name,str){const out=path.join(dest,name);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,str)}
-const version='20261226-preturi.1'
+const version='20261226-masurare.1'
 const symbols=read('_tools/icons.svg')
-const headFiles=['content.js','search.js','studio.js','albums.js','sizes.js','seo.js','app.js','site.js']
+const headFiles=['content.js','search.js','studio.js','albums.js','sizes.js','seo.js','app.js','analytics.js','site.js']
 const sizes='const mediaSizes='+JSON.stringify(JSON.parse(read('_tools/dimensions.json')))+'\n'
 write('sizes.js',sizes)
 if(dest!==source){
@@ -19,7 +19,7 @@ if(dest!==source){
  fs.cpSync(path.join(source,'assets'),path.join(dest,'assets'),{recursive:true})
 }
 const env=vm.createContext({buildOrigin:root,isPreview:preview})
-for(const file of headFiles.filter(f=>f!=='site.js'))vm.runInContext(file==='sizes.js'?sizes:read(file),env,{filename:file,timeout:3000})
+for(const file of headFiles.filter(f=>!['analytics.js','site.js'].includes(f)))vm.runInContext(file==='sizes.js'?sizes:read(file),env,{filename:file,timeout:3000})
 const {pages,pathFor,studioPath,view}=vm.runInContext('({pages,pathFor,studioPath,view})',env)
 const urls=[]
 for(const route of Object.keys(pages))for(const lang of ['ro','ru']){
