@@ -1,6 +1,6 @@
 'use strict'
 const $=q=>document.querySelector(q), tel='tel:+37378022111',profileURL='https://stilio.md/ro/salons/Amme-Hair-and-nail-studio',map='https://www.google.com/maps/search/?api=1&query=AMME%20Studio%20Mircea%20cel%20B%C4%83tr%C3%A2n%2013%2F2%20Chi%C8%99in%C4%83u&query_place_id=ChIJHewx8wt9yUARSBFVMUF5vG4',ig='https://www.instagram.com/amme_hairstudio/'
-const cats=['coloristica','manichiura','tunsori','sprancene','machiaj'],pics=['curls','nail','hair','eye','makeup'],staff=['mihaela','olga','elena','angela','brow','work'],works=['before','straight','curls','hair','nail','red','makeup','eye','pedi','hero'],menu=['search','quiz','gallery','team','reviews','tour','care','faq','contact']
+const cats=['coloristica','manichiura','tunsori','sprancene','machiaj'],pics=['curls','nail','hair','eye','makeup'],staff=['mihaela','olga','elena','angela','brow','work'],works=['before','straight','curls','brunette','nail','navy','makeup','eye','pedi','waves'],menu=['search','quiz','gallery','team','reviews','tour','care','faq','contact']
 const icon=i=>`<svg aria-hidden="true"><use href="#${i}"/></svg>`,img=(k,alt='',cls='')=>currentPicture(k,cls,alt)||`<img class="${cls} ${k==="hero"?"portrait":k}" alt="${alt}" src="${assetDir}${k}.${k==='logo'?'png':'jpg'}" ${['hero','logo',...pics].includes(k)?'':'loading="lazy"'}>`,link=(to,text,cls='')=>routeLink(to,text,cls),btn=(to,t,i='',c='')=>link(to,(i?icon(i):'')+t,'btn '+c),row=(to,t,d='',k='')=>link(to,`${k?img(k):''}<span>${t}${d?`<small>${d}</small>`:''}</span><b aria-hidden="true">›</b>`,'row'),tag=t=>`<div class="tag">${t}</div>`,title=t=>`<h2>${t}</h2>`,para=t=>`<p>${t}</p>`,wrap=t=>`<div class="pad">${t}</div>`,fold=x=>x.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-zа-я0-9]/g,'')
 const building=typeof document==='undefined'
 let lang='ro',timer,query='',pause=false,current='home',assetDir='assets/',prefix=''
@@ -46,12 +46,12 @@ else if(page==='search'){label=p[2][1];body=title(p[2][2])+search+'<div id="resu
 else if(page==='cat'&&cats[n]){
 label=h[11+n*3];body=img(pics[n],label,'cover')+title(label)+para(categoryIntro(n))+catalog.filter(x=>x.group===cats[n]).map(svc).join('')+extras(n)+btn('gallery/'+[0,3,4,10,5][n],m[6])+btn('faq',m[16]);action(n?'guide/'+n:'quiz',m[4])
 }else if(page==='service'&&s){
-let v=p[60+i],k=({balayage:'before',airtouch:'straight',pedicu:'pedi',pedi:'pedi',consult:'room',lebel:'products',corectare:'team',nuanta:'hero',test:'room',radacini:'hair',gel:'red'})[id]||pics[g]
-label=v[1];body=link('gallery/'+[0,3,4,10,5][g],img(k,v[3],'cover')) +link('cat/'+g,label,'tag')+title(v[3])+`<strong>${displayRate(id,v[4])}</strong>`+para(v[5])+pricesExtra(id)+factsFor(s)+bookingNote(s)+workSamples(id)+row('gallery/'+[0,3,4,10,5][g],v[6],v[7],pics[g])+moreService(s,g,p)+(v.length>15&&id!=='test'?row(consult,v[12],v[13],'room'):'')+btn(g===1?'care':'faq',v.at(-3));action(direct||tel,s.action?v.at(-1):T('Programează-te','Записаться'))
+let v=p[60+i]
+label=v[1];body=link('gallery/'+[0,3,4,10,5][g],coverPicture(id,v[3])) +link('cat/'+g,label,'tag')+title(v[3])+`<strong>${displayRate(id,v[4])}</strong>`+para(v[5])+pricesExtra(id)+factsFor(s)+bookingNote(s)+workSamples(id)+row('gallery/'+[0,3,4,10,5][g],v[6],v[7],pics[g])+moreService(s,g,p)+(v.length>15&&id!=='test'?row(consult,v[12],v[13],'room'):'')+btn(g===1?'care':'faq',v.at(-3));action(direct||tel,s.action?v.at(-1):T('Programează-te','Записаться'))
 }else if(page==='quiz'){
 let v=p[4];label=v[1];body=title(v[2])+tag(v[3])+Array.from({length:6},(_,j)=>row('idea/'+j,v[4+j*2])).join('')+tag(v[16])+[1,2,3,4].map(j=>row('guide/'+j,h[11+3*j],h[12+3*j],pics[j])).join('');action(consult,v.at(-1))
 }else if(page==='idea'&&n>=0&&n<6&&Number.isInteger(n)){
-let v=p[5+n];label=v[1];body=tag(v[2])+title(v[3])+img(['straight','hero','team','before','curls','room'][n],v[3],'cover')+title(v[4])+para(v[5])+btn('service/'+['airtouch','radacini','corectare','balayage','blond','consult'][n],v[6])+btn('gallery',v[7]);action(consult,v.at(-1))
+let v=p[5+n],id=['airtouch','radacini','corectare','balayage','blond','consult'][n];label=v[1];body=tag(v[2])+title(v[3])+coverPicture(id,v[3])+title(v[4])+para(v[5])+btn('service/'+id,v[6])+btn('gallery',v[7]);action(consult,v.at(-1))
 }else if(page==='gallery'){
 n=Number.isInteger(n)&&n>=0&&n<=10?n:0
 label=p[24][1];body=newGallery(n,p);action('cat/'+([0,0,0,1,2,4,0,0,0,2,3][n]),m[2])
@@ -93,14 +93,14 @@ let v=p[51];label=v[1];body=title(v[2])+score+tag(v[5])+[6,10,14,18].map((j,k)=>
 }
 if(page==='tour'){
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)pause=true
-let photos=['room','mirror','products','work','team'];if(!photos[n])n=0
-let next=n===4?'contact':'tour/'+(n+1),caption=T(['Bun venit în Ciocana','La AMME, în fața oglinzii','Îngrijire pentru părul tău','În timpul machiajului','Echipa care te întâmpină'],['Добро пожаловать на Чеканы','У зеркала в AMME','Уход за волосами','Макияж в процессе','Тебя встречает команда'])[n]
+let photos=['room','mirror','products','styling','team'];if(!photos[n])n=0
+let next=n===4?'contact':'tour/'+(n+1),caption=T(['Bun venit în Ciocana','La AMME, în fața oglinzii','Îngrijire pentru părul tău','În timpul coafării','Echipa care te întâmpină'],['Добро пожаловать на Чеканы','У зеркала в AMME','Уход за волосами','Причёска в процессе','Тебя встречает команда'])[n]
 label=m[12];body=`<div class="film">${img(photos[n],caption,'film-photo')}<progress value="${n+1}" max="5"></progress>${title(caption)}<button data-op="pause" ${matchMedia('(prefers-reduced-motion: reduce)').matches?'hidden':''}>${pause?T('Reia','Продолжить'):T('Pauză','Пауза')}</button>${link(next,T('Continuă →','Дальше →'))}</div>`
 if(!building&&!pause&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setTimeout(()=>{navigate(next,true)},4000)
 }
 if(page==='privacy'){
 label=T('Confidențialitate','Конфиденциальность')
-body=title(T('Despre această versiune','Об этой версии'))+para(T('24 decembrie 2026 · AMME Hair & Nails Studio. Adresa paginii indică limba aleasă. Căutările se procesează local, fără a trimite cuvintele căutate.','24 декабря 2026 · AMME Hair & Nails Studio. Выбранный язык указан в адресе страницы. Поиск работает на устройстве и не передаёт текст запроса.'))+para(T('Pagina folosește Google Fonts. Furnizorii de găzduire și fonturi primesc date tehnice de conectare. Site-ul nu colectează fotografii sau formulare de programare. Stilio, Instagram, WhatsApp și Google Maps (inclusiv când deschizi harta) procesează separat informațiile pe care le trimiți acolo.','Страница использует Google Fonts. Сервисы хостинга и шрифтов получают технические данные подключения. Этот сайт не собирает фотографии и заявки. Stilio, Instagram, WhatsApp и Google Maps (включая открытие карты) отдельно обрабатывают отправленные им сведения.'))+para(legalName+' · IDNO '+legalID)+btn(mailURL,mailAddress)+btn(tel,'AMME · 078 022 111','tel')
+body=title(T('Datele tale pe acest site','Твои данные на этом сайте'))+para(T('Ce scrii în căutare rămâne pe telefonul sau calculatorul tău și nu se trimite nicăieri. Limba aleasă apare în adresa paginii.','То, что ты вводишь в поиск, остаётся на твоём телефоне или компьютере и никуда не отправляется. Выбранный язык указан в адресе страницы.'))+para(T('Pagina folosește Google Fonts. Furnizorii de găzduire și fonturi primesc date tehnice de conectare. Site-ul nu colectează fotografii sau formulare de programare. Stilio, Instagram, WhatsApp și Google Maps (inclusiv când deschizi harta) procesează separat informațiile pe care le trimiți acolo.','Страница использует Google Fonts. Сервисы хостинга и шрифтов получают технические данные подключения. Этот сайт не собирает фотографии и заявки. Stilio, Instagram, WhatsApp и Google Maps (включая открытие карты) отдельно обрабатывают отправленные им сведения.'))+para(legalName+' · IDNO '+legalID)+btn(mailURL,mailAddress)+btn(tel,'AMME · 078 022 111','tel')
 }
 if(page==='guide'&&guidance[n]){
 label=m[4];body=title(h[11+n*3])+guidance[n].map(k=>svc(catalog.find(x=>x.id===k))).join('')+chat();action('cat/'+n,m[2])

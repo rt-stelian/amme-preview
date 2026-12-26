@@ -54,19 +54,30 @@ const natural = [
   ['эйртач Чеканы', 'airtouch'], ['АИР ТАЧ', 'airtouch'], ['гель-лак', 'semi'],
   ['маникюр с покрытием', 'semi'], ['маникюр без покрытия', 'clasic'],
   ['педикюр цена', 'pedicu'], ['брови', 'pensat'], ['покраска корней', 'radacini'],
-  ['ламинирование ресниц', 'gene'], ['окрашивание волос', 'nuanta'], ['макияж невесты', 'mireasa']
+  ['ламинирование ресниц', 'gene'], ['окрашивание волос', 'nuanta'], ['макияж невесты', 'mireasa'],
+  ['meșe', 'balayage'], ['vopsit gene', 'gene'], ['tatuaj sprâncene', 'micro'], ['unghii false', 'gel'], ['călcâie', 'pedicu'],
+  ['дизайн ногтей', 'french'], ['aranjat păr', 'aranjare']
 ]
 for (const [q, want] of natural) assert.equal(ammeSearch(q)[0]?.id, want, q)
+const mistyped = [
+  ['balaiaj', 'balayage'], ['balayaj', 'balayage'], ['airtoch', 'airtouch'], ['air toch', 'airtouch'], ['manicura', 'semi'],
+  ['pedicura', 'pedicu'], ['sprincene', 'pensat'], ['laminare sprincene', 'laminare'], ['sellac', 'semi'], ['machaj mireasa', 'mireasa'],
+  ['болаяж', 'balayage'], ['манекюр', 'semi'], ['пидикюр', 'pedicu'], ['стришка', 'mediu'], ['окрашывание волос', 'nuanta']
+]
+for (const [q, want] of mistyped) assert.equal(ammeSearch(q)[0]?.id, want, q)
+console.log('Greșeli de scriere:', mistyped.length)
 const empty = ['', ' ', '???', 'preț', 'PREŢURI', 'Chișinău', 'Ciocana', 'în Ciocana', 'AMME',
   'preț Chișinău', 'Чеканы', 'цена', 'Кишинев', 'сколько стоит?', 'на Чеканах', 'tarife MDL']
 for (const q of empty) {
   assert.equal(ammeSearchTerms(q), '', q)
   assert.equal(ammeSearch(q).length, 0, q)
 }
-for (const q of ['zzzz', 'manichiură zzzzz', 'balayage uuuu', 'несуществующая услуга']) {
+const unknown = ['zzzz', 'manichiură zzzzz', 'balayage uuuu', 'несуществующая услуга', 'masaj', 'массаж', 'pizza', 'extensii gene',
+  'solar', 'epilare picioare', 'unghie ruptă', 'nanoplastie']
+for (const q of unknown) {
   assert.equal(ammeSearch(q).length, 0, q)
 }
-console.log('Expresii și sinonime:', natural.length, '· Controale negative:', empty.length + 4)
+console.log('Expresii și sinonime:', natural.length, '· Controale negative:', empty.length + unknown.length)
 
 // Check the phone-only items using the studio's filter, without loading the browser UI.
 const studio = read(path.join(root, 'studio.js'))
@@ -75,11 +86,19 @@ const fold = app.match(/\bfold=([^\n]+)/)?.[1]
 const block = studio.slice(studio.indexOf('const extraItems='), studio.indexOf('function pricesExtra('))
 assert.ok(fold && block.includes('function extras('))
 let phones = 0
+const spoken = {
+  ro: [['unghie ruptă', 'Repararea unei unghii'], ['epilat mustață', 'Epilare deasupra buzei'], ['tuns copii', 'Tunsori pentru copii']],
+  ru: [['сломанный ноготь', 'Ремонт одного ногтя'], ['стрижка ребёнка', 'Детские стрижки']]
+}
+const answered = ['nanoplastie', 'нанопластика', 'nashi argan']
 for (const lang of ['ro','ru']) {
-  const {extraItems, extras} = vm.runInNewContext(
-    'const fold='+fold+'\n'+block+'\n;({extraItems,extras})',
-    {T: (ro,ru)=>lang==='ro'?ro:ru, row: (_,name)=>name, tag: ()=>'', tel:'tel:'}, {timeout:1000}
+  const {extraItems, extras, searchAnswer} = vm.runInNewContext(
+    'const fold='+fold+'\n'+block+'\n;({extraItems,extras,searchAnswer})',
+    {T: (ro,ru)=>lang==='ro'?ro:ru, row: (_,name)=>name, tag: ()=>'', para: text=>text, tel:'tel:'}, {timeout:1000}
   )
+  for (const [q, want] of spoken[lang]) assert.ok(extras(-1, ammeSearchTerms(q)).includes(want), q)
+  for (const q of answered) assert.ok(searchAnswer(ammeSearchTerms(q)), q)
+  assert.equal(searchAnswer('balayage'), '')
   for (const [,title] of extraItems()) {
     for (const q of [...queries[lang](title), question(lang,title)]) {
       const t = ammeSearchTerms(q)
@@ -88,5 +107,5 @@ for (const lang of ['ro','ru']) {
     }
   }
 }
-assert.equal(phones, 72)
-console.log('Servicii cu programare telefonică găsite în lista suplimentară: 72/72')
+assert.equal(phones, 84)
+console.log('Servicii cu programare telefonică găsite în lista suplimentară: 84/84')

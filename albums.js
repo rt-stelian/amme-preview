@@ -11,21 +11,36 @@ const mediaFile=(slot,thumb=false,extension='webp')=>{
  if(typeof embeddedAMME!=='undefined')return embeddedAMME[id+'.'+extension]
  return assetDir+'studio/'+id+(thumb&&id.startsWith('photo')?'-sm':'')+'.'+extension
 }
-const studioImg=(key,alt,cls='',small=true)=>'<img class="'+cls+'" loading="'+(cls.includes('logo')?'eager':'lazy')+'" decoding="async" alt="'+alt+'" src="'+mediaFile(key,small)+'">'
+const studioImg=(key,alt,cls='',small=true,y='')=>'<img class="'+cls+'"'+(y===''?'':' style="object-position:50% '+y+'%"')+' loading="'+(cls.includes('logo')?'eager':'lazy')+'" decoding="async" alt="'+alt+'" src="'+mediaFile(key,small)+'">'
+// Fotografiile folosite în pagini, cu înălțimea la care se decupează (0 = sus, 100 = jos).
+const pictures={logo:['l-02'],footerlogo:['l-01'],mihaela:['p0f-02'],olga:['p1f-02'],elena:['p2f-01'],angela:['p3f-02'],
+ team:['s9-03'],room:['s9-17'],mirror:['s3-02'],before:['g1-01'],straight:['g0-07'],makeup:['g10-08'],hero:['g5-06',30],
+ curls:['p0w-04',72],nail:['p2p-03',62],hair:['g6-01',50],eye:['p3p-02',68],products:['s9-02',70],
+ brunette:['g4-05',35],navy:['g8-05',55],pedi:['g9-04',30],waves:['g10-04',30],styling:['p1w-04',30]}
+// Fiecare serviciu are poza lui. La tunsul bărbaților nu avem încă o lucrare, așa că se vede salonul.
+const covers={consult:['s9-17'],test:['p0w-02',25],balayage:['g0-08',45],airtouch:['g0-07',35],nuanta:['g4-05',35],radacini:['g5-08',5],blond:['g2-02',35],
+ tonare:['p0p-17',30],'tonare-blond':['p0p-18',30],corectare:['g3-04',35],tehnici:['p0w-03',50],'consult-nuanta':['p1w-05',45],
+ mediu:['p1p-08',40],scurt:['g5-07',40],lung:['g6-02',50],coafura:['g7-01',35],aranjare:['g7-04',35],breton:['p1p-12',25],barbati:['s3-06',65],lebel:['s5-01',60],
+ semi:['g8-08',45],clasic:['p2w-01',60],pedicu:['g9-04',30],ambele:['g8-05',55],pedi:['p2p-02',50],gel:['g8-06',50],corectie:['g8-07',45],comboclas:['p2w-02',85],french:['p2p-03',62],spa:['p2p-04',70],
+ pensat:['p3p-04',15],vopsit:['p3w-04',28],gene:['p3p-02',62],laminare:['p3p-03',18],toate:['p3w-02',60],duo:['p3w-03',55],duo2:['g10-07',35],micro:['p3w-01',80],microc:['p3w-01',80],
+ zi:['p4p-05',30],seara:['g10-08',25],mireasa:['p4p-03',30]}
 function currentPicture(key,cls,alt){
- const photo=({logo:'l-02',footerlogo:'l-01',mihaela:'p0f-02',olga:'p1f-02',elena:'p2f-01',angela:'p3f-02',team:'s9-03',before:'g1-01',room:'s9-17',mirror:'s3-02',straight:'g0-07',makeup:'g10-08'})[key]
+ const [photo,y]=pictures[key]||[]
  if(!photo)return ''
- return studioImg(photo,alt,cls+' '+key,!/cover|full|film/.test(cls)&&!['before','team','room','mirror'].includes(key))
+ const small=!/cover|full|film|portrait/.test(cls)&&!['before','team','room','mirror','hero'].includes(key)
+ return studioImg(photo,alt,cls+' '+key,small,small?'':y)
 }
+const coverPicture=(id,alt)=>studioImg(covers[id][0],alt,'cover',false,covers[id][1])
 const videoTitle=()=>T('AMME în video','Видео AMME')
 const photoTitle=()=>T('În studio','В студии')
 const collection=()=>{
  const g=(i)=>series('g'+i)
  const albums={
-  airtouch:['AirTouch',g(0),'airtouch'], balayage:['Balayage',g(1),'balayage'],
+  // Afișul salonului prezintă lucrarea g0-08 ca balayage, iar p0p-11 este aceeași lucrare, înainte și după.
+  airtouch:['AirTouch',g(0).filter(x=>x!=='g0-08'),'airtouch'], balayage:['Balayage',['g0-08','p0p-11',...g(1)],'balayage'],
   blond:[T('Blond total','Тотальный блонд'),g(2),'blond'],
   correction:[T('Corecții de culoare','Коррекция цвета'),g(3),'corectare'],
-  color:[T('O singură nuanță','Один тон'),g(4).slice(1),'nuanta'],
+  color:[T('O singură nuanță','Один тон'),g(4).filter(x=>!['g4-01','g4-06'].includes(x)),'nuanta'],
   roots:[T('Acoperirea firelor albe','Окрашивание седины'),g(5),'radacini'],
   cut:[T('Tunsori','Стрижки'),g(6),'mediu'],
   hair:[T('Coafuri','Причёски'),g(7),'coafura'],
@@ -84,7 +99,7 @@ function showsAlbum(id){
 }
 function workSamples(id){
  const target={airtouch:'airtouch',balayage:'balayage',nuanta:'color',radacini:'roots',blond:'blond',corectare:'correction',mediu:'cut',scurt:'cut',lung:'cut',coafura:'hair',aranjare:'hair',semi:'hands',clasic:'hands',pedicu:'feet',pedi:'feet',pensat:'eyes',vopsit:'eyes',gene:'eyes',toate:'eyes',laminare:'eyes',zi:'makeup',seara:'makeup',mireasa:'makeup',consult:'process',tehnici:'results',lebel:'brands'}[id]
- return target?strip(target,T('Din studio','Из студии')+' · '+collection()[target][0],target==='hands'?3:0):''
+ return target?strip(target,T('Din studio','Из студии')+' · '+collection()[target][0],target==='hands'?3:id==='scurt'?2:0):''
 }
 function newGallery(n,p){
  const choices=[albumIDs,['airtouch','blond','balayage'],['color','roots'],['hands','feet'],['hair'],['makeup'],['balayage'],['airtouch'],['correction'],['cut'],['eyes']]

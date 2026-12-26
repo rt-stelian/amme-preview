@@ -88,7 +88,7 @@ async function run(){
   await p.locator('dialog[open]').waitFor({state:'hidden'})
   await p.goto(origin+'ro/servicii.html')
   await p.fill('input','zzzz')
-  assert.ok((await sel('#results').innerText()).includes('Niciun rezultat'))
+  assert.ok((await sel('#results').innerText()).includes('Nu am găsit acest serviciu'))
   for(const w of [320,375,390,768,959,960,1024,1440]){
    for(const file of ['index.html','ru/index.html','ro/airtouch.html','ru/consult.html','ro/manichiura-pedichiura.html','ru/contact.html','ro/lucrari.html','ru/intrebari.html','ro/echipa.html']){
     await p.goto(origin+file,{waitUntil:'domcontentloaded'})

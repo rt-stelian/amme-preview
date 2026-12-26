@@ -9,7 +9,7 @@ if(!preview && (dest===source||dest.startsWith(source+path.sep)))throw Error('Pr
 const root=preview?'https://rt-stelian.github.io/amme-preview/':'https://amme.md/'
 const read=name=>fs.readFileSync(path.join(source,name),'utf8')
 function write(name,str){const out=path.join(dest,name);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,str)}
-const version='20261226-stilio.2'
+const version='20261226-foto.1'
 const symbols=read('_tools/icons.svg')
 const headFiles=['content.js','search.js','studio.js','albums.js','sizes.js','seo.js','app.js','site.js']
 const sizes='const mediaSizes='+JSON.stringify(JSON.parse(read('_tools/dimensions.json')))+'\n'
@@ -33,7 +33,7 @@ for(const route of Object.keys(pages))for(const lang of ['ro','ru']){
  '<!doctype html><html lang="'+lang+'" data-mode="'+mode+'" data-origin="'+root+'"><head>',
  '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#fcfaf7">',
  meta,
- '<link rel="icon" href="'+prefix+'assets/studio/mark2.webp" type="image/webp">',
+ '<link rel="icon" href="'+new URL(root).pathname+'assets/studio/mark2.webp" type="image/webp">',
  '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
  '<link rel="stylesheet" href="'+prefix+'style.css?v='+version+'">',
  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Lora:ital@0;1&amp;display=swap">',

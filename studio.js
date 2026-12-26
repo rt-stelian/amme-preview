@@ -154,7 +154,7 @@ function faqPage(){
  return title(T('Ce vrei să afli?','Что хочешь узнать?'))+
   tag(T('Prima vizită','Первый визит'))+
   info(T('Unde sunteți și unde pot parca?','Как вас найти и где припарковаться?'),directions(),go('contact',T('Adresă și traseu','Адрес и маршрут')))+hours+
-  info(T('Cum mă programez?','Как записаться?'),T('Poți suna, ne poți scrie pe WhatsApp sau Instagram ori poți alege un interval în Stilio. Găsești linkul și pe amme.md, și în profilul studioului.','Позвони, напиши в WhatsApp или Instagram или выбери время в Stilio. Ссылка есть на amme.md и в профиле студии.'),book+' · '+go(whatsappURL,'WhatsApp'))+
+  info(T('Cum mă programez?','Как записаться?'),T('Poți suna, ne poți scrie pe WhatsApp sau Instagram ori poți alege un interval în Stilio.','Позвони, напиши в WhatsApp или Instagram или выбери время в Stilio.'),book+' · '+go(whatsappURL,'WhatsApp'))+
   info(T('Unde găsesc prețurile?','Где посмотреть цены?'),T('În lista de servicii de pe site și în secțiunea „Prețuri” din reperele Instagram.','В каталоге услуг на сайте и в актуальных историях «Prețuri» в Instagram.'),go('search',T('Toate prețurile','Все цены')))+
   info(T('Ce servicii pot combina?','Какие услуги можно совместить?'),combos(),phone)+
   info(T('Primiți și bărbați?','Принимаете ли вы мужчин?'),T('Da, cu programare prealabilă.','Да, по предварительной записи.'),price('barbati'))+
@@ -217,7 +217,7 @@ function moreService(s,g,p){
  const members=staffOrder.filter(n=>staffServices(n).includes(s.id))
  let out=''
  if(s.id==='french')out+=row('service/semi',p[80][3],p[80][4],'nail')
- if(s.id==='semi')out+=row('service/french',p[88][3],p[88][4],'red')
+ if(s.id==='semi')out+=row('service/french',p[88][3],p[88][4],'nail')
  if(s.id==='micro')out+=row('service/microc',p[98][3],p[98][4])
  if(members.length)out+=tag(T('Cine se ocupă de tine?','Кто твой мастер?'))+members.map(n=>staffCard(n,s.id)).join('')
  else out+=row('team',p[44][1],T('Întreabă la studio cine este disponibil','Уточни в студии, кто свободен'))
@@ -252,8 +252,9 @@ const extraItems=()=>[
  [2,T('Coafură de eveniment','Праздничная причёска'),'1.200–2.000','coafuri de eveniment ocazie petrecere прическа на праздник вечерняя укладка','hair'],
  [2,T('Coafură de mireasă','Свадебная причёска'),'1.500–2.500','coafura de mireasa nunta свадебная прическа невеста','hair'],
  [2,T('Reconstrucție Dr. Sorbie','Восстановление волос Dr. Sorbie'),'1.300–1.900','reconstructie tratament dr sorbie восстановление уход','brands'],
- [3,T('Epilare deasupra buzei','Эпиляция над верхней губой'),'100','epilare mustata buza superioara эпиляция усиков верхняя губа',''],
- [1,T('Repararea unei unghii','Ремонт одного ногтя'),'50','reparatie unghie rupte repararea unei unghii ремонт ногтя','hands']
+ [2,T('Tunsori pentru copii','Детские стрижки'),'','tuns tunsoare frizura copii copil детская стрижка ребенка ребенку','cut'],
+ [3,T('Epilare deasupra buzei','Эпиляция над верхней губой'),'100','epilare epilat mustata buza superioara эпиляция усиков верхняя губа',''],
+ [1,T('Repararea unei unghii','Ремонт одного ногтя'),'50','reparatie reparare reparat unghie rupta unghii rupte repararea unei unghii ремонт ногтя сломанный ноготь сломался','hands']
 ]
 function extras(group,query=''){
  let items=extraItems()
@@ -262,7 +263,13 @@ function extras(group,query=''){
   items=items.filter(([,name,,terms])=>words.length&&words.every(w=>fold(name+' '+terms).includes(w)))
  }else items=items.filter(x=>x[0]===group)
  if(!items.length)return ''
- return tag(T('Cu programare la telefon','По записи по телефону'))+items.map(([,label,amount])=>row(tel,label,amount+' MDL · '+T('Sună la studio','Позвонить в студию'))).join('')
+ return tag(T('Cu programare la telefon','По записи по телефону'))+items.map(([,label,amount])=>row(tel,label,(amount?amount+' MDL':T('Preț la telefon','Цена по телефону'))+' · '+T('Sună la studio','Позвонить в студию'))).join('')
+}
+// Răspuns direct la căutările care nu sunt un serviciu din listă.
+function searchAnswer(query){
+ const q=fold(query),care=row('care',T('Tratamente pentru păr','Уход за волосами'),'Lebel · Dr. Sorbie · Nashi Argan','products')
+ if(/nanoplast|нанопласт/.test(q))return para(T('În prezent nu oferim nanoplastie. Iată ce tratamente pentru păr facem.','Сейчас мы не делаем нанопластику. Вот какой уход за волосами у нас есть.'))+care
+ return /nashi|argan|наши|арган/.test(q)?care:''
 }
 function pricesExtra(id){
  if(id==='aranjare')return para(T('Aranjarea costă 600–900 MDL, iar pentru păr foarte lung sau des, 900–1.200 MDL.','Укладка стоит 600–900 MDL, для очень длинных или густых волос — 900–1 200 MDL.'))
@@ -270,7 +277,7 @@ function pricesExtra(id){
  if(['pedicu','pedi','ambele','comboclas'].includes(id))return para(heel())
  if(id==='lebel')return info(T('Pot face și vopsirea în aceeași zi?','Можно в тот же день окрасить волосы?'),sameDay())
  if(id==='barbati')return para(T('Te așteptăm cu programare prealabilă.','Принимаем по предварительной записи.'))
- if(id==='french')return para(T('Pentru design, lista de prețuri indică 150 MDL. Confirmă suplimentul pentru modelul ales când te programezi.','В прайсе студии дизайн стоит 150 MDL. Уточни доплату за выбранный рисунок при записи.'))
+ if(id==='french')return para(T('Designul costă 150 MDL. Îți confirmăm suplimentul pentru modelul ales când te programezi.','Дизайн стоит 150 MDL. Доплату за выбранный рисунок подтвердим при записи.'))
  if(id==='semi')return info(T('Ce alte variante am?','Какие есть ещё варианты?'),T('Manichiura igienică este 300 MDL. Manichiura cu acoperire este 550–650 MDL. Te ajutăm să alegi varianta potrivită la programare.','Гигиенический маникюр стоит 300 MDL, маникюр с покрытием — 550–650 MDL. При записи поможем выбрать вариант.'),link(tel,T('Întreabă echipa','Уточнить у мастера'),'accent'))
  return ''
 }
@@ -285,5 +292,5 @@ function submittedOpinions(){
   [T('Rezistența manichiurii','Стойкость маникюра'),T('O clientă spune că manichiura ei a fost făcută cu grijă și a rezistat bine.','Клиентка рассказала, что маникюр сделали аккуратно и покрытие хорошо держалось.')],
   [T('Atmosfera din studio','Атмосфера студии'),T('Clienta a mulțumit echipei pentru profesionalism, atenție și grijă în timpul vizitei.','Клиентка поблагодарила команду за профессионализм, внимание и заботу во время визита.')]
  ]
- return title(T('Din mesajele clientelor','Из отзывов клиенток'))+para(T('Rezumate anonime din materialele oferite de AMME pe 24 decembrie 2026.','Анонимные пересказы отзывов, переданных AMME 24 декабря 2026 года.'))+sections.map(([q,a])=>info(q,a)).join('')
+ return title(T('Din mesajele clientelor','Из отзывов клиенток'))+para(T('Ce ne-au scris clientele, pe scurt și fără nume.','Что нам писали клиентки: кратко и без имён.'))+sections.map(([q,a])=>info(q,a)).join('')
 }

@@ -34,3 +34,5 @@ Acțiunile emit local evenimente amme:metric. Căutările și datele de contact 
 ## La trecerea pe domeniul final
 
 Verifică orarul și tarifele care se confirmă la telefon cu studioul. Verifică apoi legăturile, alegerea limbii și accesul crawlerelor pe domeniul final. Controlează sitemap și paginile de servicii din Search Console, apoi testează pe mobil. Publicarea de pe GitHub Pages nu schimbă domeniul amme.md.
+
+Pozele de pe paginile serviciilor sunt alese în covers, iar cele de pe categorii, prima pagină și galerie în pictures (ambele în albums.js). Al doilea număr este înălțimea la care se decupează poza: 0 este sus, 100 este jos. La tunsul pentru bărbați apare salonul, pentru că nu avem încă o fotografie cu o lucrare.

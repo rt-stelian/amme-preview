@@ -54,8 +54,8 @@ let input=$('input')
 input.value=query
 function update(){
 query=input.value;let terms=ammeSearchTerms(query)
-let matches=ammeSearch(query);clearTimeout(window.ammeWait);const additional=terms?extras(-1,terms):'';if(query.trim()&&!matches.length&&!additional)window.ammeWait=setTimeout(()=>{if(input.isConnected)note('empty_search')},900);
-$('#results').innerHTML=query.trim()?(additional+matches.map(svc).join(''))||para(T('Niciun rezultat. Încearcă alt cuvânt sau alege o categorie.','Ничего не найдено. Попробуй другое слово или выбери категорию.'))+groups:tag(p[2][4])+[0,3,20].map(j=>svc(catalog[j])).join('')+tag(p[2][14])+groups
+let matches=ammeSearch(query);clearTimeout(window.ammeWait);const additional=terms?extras(-1,terms)+searchAnswer(terms):'';if(query.trim()&&!matches.length&&!additional)window.ammeWait=setTimeout(()=>{if(input.isConnected)note('empty_search')},900);
+$('#results').innerHTML=query.trim()?(matches.map(svc).join('')+additional)||para(T('Nu am găsit acest serviciu. Încearcă alt cuvânt, alege o categorie sau întreabă-ne.','Мы не нашли такую услугу. Попробуй другое слово, выбери категорию или спроси у нас.'))+btn(tel,T('Întreabă la telefon','Спросить по телефону'),'tel')+groups:tag(p[2][4])+[0,3,20].map(j=>svc(catalog[j])).join('')+tag(p[2][14])+groups
 }
 input.oninput=update;update()
 }else{
