@@ -2,7 +2,7 @@
 // Google Analytics 4 și Meta Pixel, încărcate doar după acordul vizitatorului, fiecare cu acordul lui.
 // Cât timp un ID e gol, pe amme.md opțiunea lui nu apare și nu se trimite nimic.
 const gaID='' // G-…, din proprietatea GA4 a salonului
-const pixelID='' // setul de date „AMME site” din portofoliul Meta AMME Studio
+const pixelID='1144286101905450' // setul de date „AMME site” din portofoliul Meta AMME Studio
 const consentKey='amme-analytics',consentVersion=2,consentDays=365
 const liveSite=/^(?:www\.)?amme\.md$/.test(location.hostname)
 // Pe adresele de test se vede întrebarea, dar nu se încarcă nimic de la Google sau Meta.
