@@ -29,7 +29,7 @@ Exportul se face într-un director separat, curat. Include sitemap, robots și r
 
 ## Măsurare
 
-Google Analytics 4 este în analytics.js și pornește doar după ce vizitatorul apasă „Accept”. Până atunci nu se încarcă nimic de la Google Analytics și nu se scrie niciun cookie. Alegerea se păstrează un an în localStorage (amme-analytics) și se poate schimba pe pagina de confidențialitate. Consimțământul pentru reclame rămâne mereu refuzat.
+Google Analytics 4 este în analytics.js și pornește doar după ce vizitatorul apasă „Acceptă toate” sau bifează statisticile în „Setări”. Până atunci nu se încarcă nimic de la Google Analytics și nu se scrie niciun cookie. Alegerea se păstrează un an în localStorage (amme-analytics) și se poate schimba din „Setări cookie”, în subsol sau pe pagina de confidențialitate. Bara urmează modelul de pe liaclinic.md. Consimțământul pentru reclame rămâne mereu refuzat.
 
 Completează gaID cu ID-ul fluxului web (G-…) din proprietatea salonului. Cât timp e gol, pe amme.md nu apare întrebarea. Pe GitHub Pages și pe adresa de probă workers.dev întrebarea apare, dar nu se trimite nimic, ca testele să nu intre în statistici.
 

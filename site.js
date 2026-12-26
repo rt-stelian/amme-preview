@@ -49,9 +49,9 @@ function draw(focus=false){
  if(page==='service'&&s)note('service_view',id)
  let mapBox=$('.map')
 if(mapBox)mapBox.ontoggle=()=>{if(mapBox.open&&!mapBox.querySelector('iframe')){let frame=document.createElement('iframe');frame.title=p[52][3];frame.src='https://maps.google.com/maps?q='+encodeURIComponent('AMME Studio Mircea cel Bătrân 13/2 Chișinău')+'&hl='+lang+'&output=embed';frame.referrerPolicy='no-referrer';mapBox.append(frame)}}
-if($('input')){
+if($('main input')){
 if(page==='search'){
-let input=$('input')
+let input=$('main input')
 input.value=query
 function update(){
 query=input.value;let terms=ammeSearchTerms(query)
@@ -60,7 +60,7 @@ $('#results').innerHTML=query.trim()?(matches.map(svc).join('')+additional)||par
 }
 input.oninput=update;update()
 }else{
-$('input').onfocus=()=>{query='';navigate('search');$('input').focus({preventScroll:true})}
+$('main input').onfocus=()=>{query='';navigate('search');$('main input').focus({preventScroll:true})}
 }
 }
 }
@@ -95,7 +95,7 @@ document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.defaultPrevented)return
  const d=e.target.closest?.('details[open]')||document.querySelector('main details[open]')
  if(d){d.open=false;d.querySelector('summary')?.focus();return}
- if(e.target.matches?.('input')&&e.target.value){e.preventDefault();e.target.value='';e.target.oninput();return}
+ if(e.target.matches?.('input[type=search]')&&e.target.value){e.preventDefault();e.target.value='';e.target.oninput();return}
  back()
 })
 document.addEventListener('click',async e=>{
