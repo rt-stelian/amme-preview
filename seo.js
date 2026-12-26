@@ -102,7 +102,7 @@ function seoInfo(r,heading,body){
  let summary=short[r]
  if(!summary&&svc){
   const special=['airtouch','balayage'].includes(k)
-  summary=plain(v[3]+' · '+here+'. '+(special?T('Estimativ ','Ориентировочно '):'')+v[4]+'. '+(special?T('Vopseaua se achită separat. Consultație gratuită, 15 min.','Краситель отдельно. Бесплатная консультация 15 мин.'):v[5]))
+  summary=plain(v[3]+' · '+here+'. '+(special?T('Estimativ ','Ориентировочно '):'')+v[4]+'. '+(special?T('Vopseaua se achită separat, 7 MDL/g. Consultație gratuită, 15 min.','Краситель отдельно, 7 MDL/г. Бесплатная консультация 15 мин.'):v[5]))
  }
  if(!summary)summary=headingText+' · AMME, '+here+'. '+plain(body.replace(/^[\s\S]*?<\/h1>/,'')).replace(/^[›‹ ]+/,'')
  return {ttl,description:shortening(plain(summary)),svc,v}

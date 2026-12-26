@@ -139,7 +139,7 @@ function displayRate(id,rate){
 }
 function categoryIntro(n){
  return [
-  T('Pentru AirTouch și balayage, începe cu o consultație gratuită de 15 minute. Stabilim pașii și estimăm prețul. Vopseaua se achită separat, după consum.','Для AirTouch и балаяжа начни с бесплатной консультации на 15 минут. Обсудим этапы и стоимость. Краситель оплачивается отдельно по расходу.'),
+  T('Pentru AirTouch și balayage, începe cu o consultație gratuită de 15 minute. Stabilim pașii și estimăm prețul. Vopseaua se achită separat, 7 MDL pe gram, după consum.','Для AirTouch и балаяжа начни с бесплатной консультации на 15 минут. Обсудим этапы и стоимость. Краситель оплачивается отдельно, 7 MDL за грамм, по расходу.'),
   T('Manichiura clasică durează o oră și costă 300 MDL. Pentru ojă semipermanentă rezervă 90 de minute, la 450–550 MDL. Alege mai jos tipul de acoperire sau pedichiura.','Классический маникюр занимает час и стоит 300 MDL. Маникюр с гель-лаком занимает 90 минут и стоит 450–550 MDL. Выбери вид покрытия или педикюра.'),
   T('Tunsorile pentru femei pornesc de la 550 MDL. Alege lungimea părului pentru a vedea tariful și durata. Spălarea și aranjarea sunt incluse.','Женские стрижки от 550 MDL. Выбери длину волос, чтобы узнать стоимость и время. Мытьё и укладка входят в цену.'),
   T('Alege între modelare, vopsire, laminare și micropigmentare. Vezi durata, tariful și lucrările din studio înainte să te programezi.','Выбери коррекцию, окрашивание, ламинирование или перманентный макияж. До записи посмотри время, цены и примеры работ.'),

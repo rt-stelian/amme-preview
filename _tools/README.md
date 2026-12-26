@@ -33,7 +33,7 @@ Acțiunile emit local evenimente amme:metric. Căutările și datele de contact 
 
 ## La trecerea pe domeniul final
 
-Verifică orarul și tarifele care se confirmă la telefon cu studioul. Verifică apoi legăturile, alegerea limbii și accesul crawlerelor pe domeniul final. Controlează sitemap și paginile de servicii din Search Console, apoi testează pe mobil. Publicarea de pe GitHub Pages nu schimbă domeniul amme.md.
+Prețurile și programul (zilnic 10:00–19:00) sunt confirmate de Stelian pe 26 decembrie 2026. Verifică legăturile, alegerea limbii și accesul crawlerelor pe domeniul final. Controlează sitemap și paginile de servicii din Search Console, apoi testează pe mobil. Publicarea de pe GitHub Pages nu schimbă domeniul amme.md.
 
 ## Pozele din pagini
 
