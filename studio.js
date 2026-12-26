@@ -84,7 +84,7 @@ function personNote(n,chosen){
   const s=chosen&&bookable(catalog.find(x=>x.id===chosen)),name=s&&(lang==='ru'?s.rus:s.exact).trim()
   return (s?T('În Stilio se deschide pagina specialistei. Apasă „Programează-te” la „'+name+'” și alegi direct ziua și ora.','В Stilio откроется страница мастера. Нажми «Записаться на прием» у услуги «'+name+'» и сразу выбери день и время.')
     :T('În Stilio se deschide pagina specialistei, cu serviciile ei. Apasă „Programează-te” la serviciul dorit și alegi direct ziua și ora.','В Stilio откроется страница мастера с её услугами. Нажми «Записаться на прием» у нужной услуги и сразу выбери день и время.'))+
-    (n===3?T(' Lista întreagă apare după „Vezi toate serviciile”.',' Весь список откроется по кнопке внизу страницы услуг.'):'')
+    (n===3?T(' Lista întreagă apare după „Vezi toate serviciile”.',' Весь список откроется по кнопке «Посмотреть все услуги».'):'')
 }
 function bookingNote(s){
   if(s.action==='call')return ''
