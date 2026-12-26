@@ -1,0 +1,25 @@
+name: Cloudflare
+# Publică exportul pentru amme.md în contul Cloudflare al salonului.
+# Secret necesar: CLOUDFLARE_API_TOKEN (șablonul „Edit Cloudflare Workers”).
+on:
+  push:
+    branches: [cloudflare]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: cc982d555827895a042afa66ca477c7f
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: node _tools/build.cjs production ../amme-export
+      - run: python3 _tools/verify.py ../amme-export production
+      - name: Publicare
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@4 deploy

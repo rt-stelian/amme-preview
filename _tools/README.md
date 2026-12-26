@@ -29,7 +29,7 @@ Exportul se face într-un director separat, curat. Include sitemap, robots și r
 
 ### Cloudflare
 
-wrangler.jsonc publică folderul ../amme-export ca Worker cu fișiere statice, cu html_handling „none”, ca adresele să rămână cu .html. Regula „/ /index.html 200” din _redirects este obligatorie, altfel prima pagină răspunde 404. Pe adresa de probă workers.dev, _headers trimite noindex. Exportul păstrează codul Search Console din pagina veche Tilda. Probă locală: `npx wrangler dev`. Publicare: `npx wrangler deploy`, din contul Cloudflare al salonului.
+wrangler.jsonc publică folderul ../amme-export ca Worker cu fișiere statice, cu html_handling „none”, ca adresele să rămână cu .html. Regula „/ /index.html 200” din _redirects este obligatorie, altfel prima pagină răspunde 404. Pe adresa de probă workers.dev, _headers trimite noindex. Exportul păstrează codul Search Console din pagina veche Tilda. Probă locală: `npx wrangler dev`. Publicarea se face automat la fiecare push pe ramura cloudflare, prin .github/workflows/cloudflare.yml, în contul Cloudflare al salonului.
 
 ## Măsurare
 
