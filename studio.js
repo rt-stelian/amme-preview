@@ -1,6 +1,13 @@
 'use strict'
 // AMME • Materialele echipei din 24.12.2026. Textele se aleg la fiecare schimbare a limbii.
 const bookingFor=l=>'https://stilio.md/'+l+'/salons/Amme-Hair-and-nail-studio/booking'
+// Stilio bifează serviciul numai dacă denumirea este identică cu cea din catalogul lui, inclusiv spațiul de la final.
+// Denumirile citite din Stilio sunt în _tools/stilio.json, iar _tools/routes.cjs le compară cu exact și rus din content.js.
+const serviceBooking=(s,l)=>'https://booking.stilio.app/'+l+'/L1_ujT?serviceName='+encodeURIComponent(l==='ru'?s.rus:s.exact).replace(/%20/g,'+')
+// AirTouch și balayage nu au rubrică proprie în Stilio. Programarea începe cu consultația de coloristică.
+const bookable=s=>s.action==='consult'?catalog.find(x=>x.id==='consult'):s
+// Stilio nu are link care să aleagă și specialista, și serviciul. Din pagina ei, un buton duce direct la calendar.
+const personBooking=(n,l)=>'https://stilio.md/'+l+'/salons/Amme-Hair-and-nail-studio/specialist/'+experts()[n].stilio
 const whatsappURL='https://wa.me/37378022111'
 const whatsappButton=()=>btn(whatsappURL,T('Scrie pe WhatsApp','Написать в WhatsApp'))
 const mailAddress='mariabeautycenter95@gmail.com'
@@ -31,29 +38,29 @@ const experts=()=>({
     bio:T('Mihaiela pornește de la culoarea pe care ți-o dorești, structura părului și trăsăturile feței. Îți arată ce schimbări sunt posibile și stabilește împreună cu tine costul final al vopsirii la consultație.','Михаела учитывает желаемый оттенок, структуру волос и черты лица. На консультации вы обсудите, какого результата можно добиться, и согласуете итоговую стоимость окрашивания.'),
     skills:T('AirTouch, balayage, șuvițe, blond total, tonare, corecții de culoare, vopsire într-o nuanță și tratamente pentru păr.','AirTouch, балаяж, мелирование, тотальный блонд, тонирование, коррекция цвета, окрашивание в один тон и уход за волосами.'),
     training:T('Își continuă formarea în coloristică la cursuri de certificare cu specialiști din țară și din străinătate.','Проходит сертификационные курсы по колористике у местных и зарубежных специалистов.'),
-    services:'consult test balayage airtouch nuanta blond tonare tonare-blond corectare tehnici consult-nuanta lebel',gallery:1,cat:0},
+    services:'consult test balayage airtouch nuanta blond tonare tonare-blond corectare tehnici consult-nuanta lebel',stilio:'mihaela-stratan-fpp',gallery:1,cat:0},
   1:{name:'Olga',job:T('Hairstylist · Tunsori și coafuri','Стилист · Стрижки и причёски'),years:'5+',
     lang:T('Rusă și română, engleză la nivel de bază','Русский, румынский, базовый английский'),
     bio:T('Olga alege forma tunsorii după trăsăturile feței, textura părului și felul în care îl aranjezi zi de zi. Îți propune o tunsoare pe care să o poți întreține ușor acasă.','Ольга подбирает форму стрижки с учётом черт лица, текстуры волос и привычной укладки. Вместе вы выберете вариант, за которым легко ухаживать дома.'),
     skills:T('Tunsori pentru orice lungime, în straturi, bob și breton. Oferă și tunsori pentru bărbați și copii. Lucrează cu vopsiri într-un ton, rădăcini și acoperirea firelor albe, coafuri, aranjări și tratamente.','Стрижки на любую длину, слои, боб и чёлка, мужские и детские стрижки. Окрашивание в один тон, работа с корнями и сединой, причёски, укладки и уход.'),
-    services:'mediu scurt lung breton coafura aranjare nuanta radacini consult-nuanta barbati lebel',gallery:9,cat:2},
+    services:'mediu scurt lung breton coafura aranjare nuanta radacini consult-nuanta barbati lebel',stilio:'olga-hair-stilist-n-wn',gallery:9,cat:2},
   2:{name:'Elena',job:T('Manichiură și pedichiură','Маникюр и педикюр'),years:'5+',
     lang:T('Română și rusă, engleză la nivel de bază','Румынский, русский, базовый английский'),
     bio:T('Elena lucrează cu atenție la forma unghiilor naturale și la îngrijirea cuticulelor. Pune accent pe igienă și pe detaliile care fac diferența într-un French sau un design minimalist.','Елена уделяет особое внимание форме натуральных ногтей, уходу за кутикулой и гигиене. Любит точные линии френча и минималистичный дизайн.'),
     skills:T('Manichiură igienică și semipermanentă, întărirea unghiilor naturale, pedichiură igienică și estetică, îngrijirea călcâielor și a cuticulelor.','Гигиенический маникюр и гель-лак, укрепление натуральных ногтей, гигиенический и эстетический педикюр, обработка пяток и кутикулы.'),
     training:T('Urmează regulat cursuri de perfecționare în manichiură.','Регулярно повышает квалификацию по маникюру.'),
-    services:'semi clasic pedicu ambele pedi comboclas french',gallery:3,cat:1},
+    services:'semi clasic pedicu ambele pedi comboclas french',stilio:'elena-scripcari-3-a',gallery:3,cat:1},
   3:{name:'Angela',job:T('Gene, sprâncene și micropigmentare','Ресницы, брови и перманентный макияж'),years:'9+',
     lang:T('Română, rusă și engleză','Румынский, русский и английский'),
     bio:T('Angela te ajută să alegi forma și nuanța sprâncenelor în funcție de trăsăturile tale. Lucrează cu atenție la simetrie, pentru un rezultat natural.','Анжела подбирает форму и оттенок бровей с учётом твоих черт лица. Уделяет внимание симметрии и естественному результату.'),
     skills:T('Laminare și vopsire pentru gene și sprâncene, pensat și stilizare, micropigmentarea sprâncenelor și corecții.','Ламинирование и окрашивание ресниц и бровей, коррекция формы, перманентный макияж бровей и его коррекция.'),
     training:T('Își continuă formarea în țară și în străinătate.','Продолжает обучение в стране и за рубежом.'),
-    services:'gene laminare pensat vopsit toate duo duo2 micro microc',gallery:10,cat:3},
+    services:'gene laminare pensat vopsit toate duo duo2 micro microc',stilio:'angela-lash-z-k-2',gallery:10,cat:3},
   5:{name:'Make-up artist',job:T('Machiaj profesional','Профессиональный макияж'),years:'5+',
     lang:T('Română, rusă și engleză','Румынский, русский и английский'),
     bio:T('Pornim de la trăsăturile tale, tipul de ten și evenimentul pentru care te pregătești. Alegem împreună nuanțele și intensitatea machiajului, cu atenție la rezistența lui pe parcursul zilei.','Подбираем оттенки и интенсивность макияжа под твои черты лица, тип кожи и повод. Учитываем, как макияж будет держаться в течение дня.'),
     skills:T('Machiaj de zi, de seară, de ocazie și de mireasă, pentru ședințe foto, machiaj natural sau Soft Glam și aplicarea genelor false.','Дневной, вечерний, праздничный и свадебный макияж, образы для фотосессий, естественный макияж, Soft Glam и накладные ресницы.'),
-    services:'seara zi mireasa',gallery:5,cat:4}
+    services:'seara zi mireasa',stilio:'valentina-make-up-artist-wze',gallery:5,cat:4}
 })
 function staffServices(index){return experts()[index].services.split(' ')}
 function staffCard(index,service=''){
@@ -71,7 +78,20 @@ function staffPage(n,chosen,svc,p) {
     strip('staff'+n,T('Portofoliu','Портфолио'))+
     row('gallery/'+specialist.gallery,galleryTitle,p[0][11+specialist.cat*3],pics[specialist.cat])+
     title(T('Servicii și prețuri','Услуги и цены'))+services+row('cat/'+specialist.cat,T('Toată categoria','Вся категория'),p[0][11+specialist.cat*3])+
-    para(T('Verifică în Stilio ce ore sunt disponibile pentru serviciul ales sau sună la studio.','Проверь свободное время для выбранной услуги в Stilio или позвони в студию.'))+btn(bookingFor(lang),T('Verifică în Stilio','Посмотреть в Stilio'),'cal')
+    tag(T('Programare online','Онлайн-запись'))+para(personNote(n,list.includes(chosen)?chosen:''))+btn(personBooking(n,lang),T('Vezi orele libere în Stilio','Свободное время в Stilio'),'cal')
+}
+function personNote(n,chosen){
+  const s=chosen&&bookable(catalog.find(x=>x.id===chosen)),name=s&&(lang==='ru'?s.rus:s.exact).trim()
+  return (s?T('În Stilio se deschide pagina specialistei. Apasă „Programează-te” la „'+name+'” și alegi direct ziua și ora.','В Stilio откроется страница мастера. Нажми «Записаться на прием» у услуги «'+name+'» и сразу выбери день и время.')
+    :T('În Stilio se deschide pagina specialistei, cu serviciile ei. Apasă „Programează-te” la serviciul dorit și alegi direct ziua și ora.','В Stilio откроется страница мастера с её услугами. Нажми «Записаться на прием» у нужной услуги и сразу выбери день и время.'))+
+    (n===3?T(' Lista întreagă apare după „Vezi toate serviciile”.',' Весь список откроется по кнопке внизу страницы услуг.'):'')
+}
+function bookingNote(s){
+  if(s.action==='call')return ''
+  const consult=bookable(s).id==='consult'
+  return tag(T('Programare online','Онлайн-запись'))+para((consult
+    ?T('În Stilio, consultația de coloristică este deja aleasă. Mai alegi specialista, ziua și ora.','В Stilio уже выбрана консультация колориста. Останется выбрать мастера, день и время.')
+    :T('În Stilio, serviciul este deja ales. Mai alegi specialista, ziua și ora. ','В Stilio услуга уже выбрана. Останется выбрать мастера, день и время. ')+advance()))
 }
 function storyPage(){
   return img('room',studioName,'cover')+title(T('Din 2023, de la ERA la AMME','От ERA к AMME с 2023 года'))+

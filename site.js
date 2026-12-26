@@ -26,6 +26,8 @@ function routeAtLocation(){
  const oldLanguage=new URLSearchParams(location.search).get('lang')
  if(legacy&&['ro','ru'].includes(oldLanguage))l=oldLanguage
  if(r==='gallery/0')r='gallery'
+ // Linkurile vechi #book/… duceau la pagina intermediară de programare.
+ if(r.startsWith('book/'))r='service/'+r.slice(5)
  if(r.startsWith('service/')&&!listed(r))r='search'
  return [r,l]
 }
@@ -33,7 +35,6 @@ function draw(focus=false){
  clearTimeout(timer);clearTimeout(window.ammeWait)
  const [route,language]=routeAtLocation()
  document.querySelector('.media-view[open]')?.close()
- if(window.pendingBooking&&!route.startsWith('book/')){note('left_before_stilio',window.pendingBooking);window.pendingBooking=null}
  const pagePrefix=location.pathname.slice(siteRoot.pathname.length).includes('/')?'../':''
  const {header,main,dock,footer,meta,page,id,s,svc,groups,p}=view(route,language,pagePrefix)
  document.documentElement.lang=lang
@@ -44,7 +45,6 @@ function draw(focus=false){
    const holder=$(selector);holder.innerHTML=value
  }
  if(focus)$('main').focus({preventScroll:true})
- if(page==='book'&&s&&!s.action&&window.pendingBooking!==id)note('booking_start',id)
  if(page==='service'&&s)note('service_view',id)
  let mapBox=$('.map')
 if(mapBox)mapBox.ontoggle=()=>{if(mapBox.open&&!mapBox.querySelector('iframe')){let frame=document.createElement('iframe');frame.title=p[52][3];frame.src='https://maps.google.com/maps?q='+encodeURIComponent('AMME Studio Mircea cel Bătrân 13/2 Chișinău')+'&hl='+lang+'&output=embed';frame.referrerPolicy='no-referrer';mapBox.append(frame)}}
@@ -106,7 +106,7 @@ document.addEventListener('click',async e=>{
    return
  }
  if(anchor&&/stilio\.md|booking\.stilio\.app|^tel:|instagram\.com|wa\.me|google\.com\/maps/.test(anchor.href)){
-   note(anchor.href.startsWith('tel:')?'call':/instagram\.com|wa\.me/.test(anchor.href)?'message':anchor.href.includes('google.com/maps')?'directions':anchor.href.endsWith('/booking')?'booking_out':'profile',current.split('/')[1])
+   note(anchor.href.startsWith('tel:')?'call':/instagram\.com|wa\.me/.test(anchor.href)?'message':anchor.href.includes('google.com/maps')?'directions':/booking\.stilio\.app|\/booking$|\/specialist\//.test(anchor.href)?'booking_out':'profile',current.split('/').pop())
  }
  if(!op)return
  e.preventDefault()
@@ -125,10 +125,6 @@ document.addEventListener('click',async e=>{
    try{if(navigator.share)await navigator.share({title:document.title,url:link})
     else{await navigator.clipboard.writeText(link);btn.textContent=T('Link copiat','Ссылка скопирована')}}
    catch(err){if(err.name!=='AbortError')btn.textContent=link}
- }else if(op==='copy'){
-  const el=$('.copy span'),message=$('[role=status]')
-  try{await navigator.clipboard.writeText(el.textContent);message.textContent=T('Denumire copiată','Название скопировано')}
-  catch{const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);message.textContent=T('Copiază textul selectat','Скопируй выделенный текст')}
  }
 })
 history.scrollRestoration='manual'
@@ -137,7 +133,6 @@ window.addEventListener('popstate',()=>{
  draw(true);window.scrollTo(0,state.y||0)
  if(state.focus)[...document.querySelectorAll('main [data-route]')].find(a=>a.dataset.route===state.focus)?.focus({preventScroll:true})
 })
-window.addEventListener('pagehide',()=>{if(window.pendingBooking)note('left_before_stilio',window.pendingBooking)})
 const [start,locale]=routeAtLocation()
 if(location.hash&&listed(start)&&/^https?:$/.test(location.protocol))history.replaceState({},'',address(start,locale))
 draw();scrollFx()

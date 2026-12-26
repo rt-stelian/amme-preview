@@ -8,7 +8,7 @@ let bookingURL=bookingFor(lang)
 const otherLang=()=>lang==='ro'?'ru':'ro'
 function routeLink(to,text,cls=''){
  const external=/^(https:|tel:|mailto:)/.test(to)
- const dest=external?to:to.startsWith('book/')?bookingFor(lang):prefix+pathFor(stablePage(to),lang)
+ const dest=external?to:prefix+pathFor(stablePage(to),lang)
  const extra=external?(to.startsWith('https:')?' target="_blank" rel="noopener noreferrer"':''):' data-route="'+esc(to)+'"'
  return '<a class="'+cls+'"'+extra+' href="'+esc(dest)+'">'+text+'</a>'
 }
@@ -20,8 +20,6 @@ function note(event,key=''){
  const detail={event,service:catalog.some(x=>x.id===key)?key:'',language:lang,source:trafficSource}
  window.dispatchEvent(new CustomEvent('amme:metric',{detail}))
  if(window.ammeAnalyticsConsent===true&&Array.isArray(window.dataLayer))window.dataLayer.push({...detail,event:'amme_'+event})
- if(event==='booking_start')window.pendingBooking=key
- if(event==='booking_out'||event==='call')window.pendingBooking=null
 }
 const chat=()=>btn(ig,T('Trimite o fotografie pe Instagram','Отправить фото в Instagram'),'ig')
 function foot(h,m){
@@ -40,14 +38,16 @@ function view(route,language,rootPrefix){
 const reviews=profileURL.replace('/ro/','/'+lang+'/'),st=bookingURL
 const cat=j=>row('cat/'+j,h[11+j*3],h[12+j*3],pics[j]),groups=pics.map((_,j)=>cat(j)).join(''),svc=x=>{let v=p[60+catalog.indexOf(x)];return row('service/'+x.id,v[3],displayRate(x.id,v[4]))},score=link('reviews',`<span>${icon('star')}${h[6]}</span><span>${icon('star')}${h[7]}</span>`,'score'),search=`<label class="search">${icon('search')}<input type="search" autocomplete="off" aria-label="${h[8]}" placeholder="${!building&&innerWidth<365?T('Caută un serviciu','Поиск услуг'):h[8]}"></label>`,consult='service/consult'
 function action(target,t){to=target;cta=t}
-let header=`<div class="bar"><a class="lang" data-op="lang" hreflang="${otherLang()}" lang="${otherLang()}" href="${prefix+pathFor(stablePage(route),otherLang())}">${h[0]}</a>${link('home',img('logo','AMME Hair & Nails Studio'),'brand')}<nav>${[0,2,3,4,8].map(j=>link(menu[j],[T('Servicii','Услуги'),'',T('Lucrări','Работы'),m[8],m[10],'','','',T('Contact','Контакты')][j])).join('')}</nav>${btn('search',h.at(-1),'cal','dark')}<button class="burger" aria-label="${m[1]}" data-op="menu">${icon(page==='menu'?'x':'menu')}</button></div>`
+// Linkul Stilio al paginii, folosit la fel în antet și în bara de jos. Lipsește la serviciile cu programare telefonică.
+const direct=page==='service'&&s&&s.action!=='call'?serviceBooking(bookable(s),lang):page==='person'&&staff[n]?personBooking(n===4?3:n,lang):''
+let header=`<div class="bar"><a class="lang" data-op="lang" hreflang="${otherLang()}" lang="${otherLang()}" href="${prefix+pathFor(stablePage(route),otherLang())}">${h[0]}</a>${link('home',img('logo','AMME Hair & Nails Studio'),'brand')}<nav>${[0,2,3,4,8].map(j=>link(menu[j],[T('Servicii','Услуги'),'',T('Lucrări','Работы'),m[8],m[10],'','','',T('Contact','Контакты')][j])).join('')}</nav>${btn(direct||'search',h.at(-1),'cal','dark')}<button class="burger" aria-label="${m[1]}" data-op="menu">${icon(page==='menu'?'x':'menu')}</button></div>`
 if(page==='menu'){label=m[1];body=menu.map((v,j)=>row(v,m[2+j*2])).join('')+extraMenu()}
 else if(page==='search'){label=p[2][1];body=title(p[2][2])+search+'<div id="results" aria-live="polite">'+tag(p[2][14])+groups+'</div>';action('quiz',m[4])}
 else if(page==='cat'&&cats[n]){
 label=h[11+n*3];body=img(pics[n],label,'cover')+title(label)+para(categoryIntro(n))+catalog.filter(x=>x.group===cats[n]).map(svc).join('')+extras(n)+btn('gallery/'+[0,3,4,10,5][n],m[6])+btn('faq',m[16]);action(n?'guide/'+n:'quiz',m[4])
 }else if(page==='service'&&s){
 let v=p[60+i],k=({balayage:'before',airtouch:'straight',pedicu:'pedi',pedi:'pedi',consult:'room',lebel:'products',corectare:'team',nuanta:'hero',test:'room',radacini:'hair',gel:'red'})[id]||pics[g]
-label=v[1];body=link('gallery/'+[0,3,4,10,5][g],img(k,v[3],'cover')) +link('cat/'+g,label,'tag')+title(v[3])+`<strong>${displayRate(id,v[4])}</strong>`+para(v[5])+pricesExtra(id)+factsFor(s)+workSamples(id)+row('gallery/'+[0,3,4,10,5][g],v[6],v[7],pics[g])+moreService(s,g,p)+(v.length>15&&id!=='test'?row(consult,v[12],v[13],'room'):'')+btn(g===1?'care':'faq',v.at(-3));action(s.action==='consult'?consult:s.action==='call'?tel:'book/'+id,s.action?v.at(-1):T('Programează-te','Записаться'))
+label=v[1];body=link('gallery/'+[0,3,4,10,5][g],img(k,v[3],'cover')) +link('cat/'+g,label,'tag')+title(v[3])+`<strong>${displayRate(id,v[4])}</strong>`+para(v[5])+pricesExtra(id)+factsFor(s)+bookingNote(s)+workSamples(id)+row('gallery/'+[0,3,4,10,5][g],v[6],v[7],pics[g])+moreService(s,g,p)+(v.length>15&&id!=='test'?row(consult,v[12],v[13],'room'):'')+btn(g===1?'care':'faq',v.at(-3));action(direct||tel,s.action?v.at(-1):T('Programează-te','Записаться'))
 }else if(page==='quiz'){
 let v=p[4];label=v[1];body=title(v[2])+tag(v[3])+Array.from({length:6},(_,j)=>row('idea/'+j,v[4+j*2])).join('')+tag(v[16])+[1,2,3,4].map(j=>row('guide/'+j,h[11+3*j],h[12+3*j],pics[j])).join('');action(consult,v.at(-1))
 }else if(page==='idea'&&n>=0&&n<6&&Number.isInteger(n)){
@@ -75,7 +75,7 @@ let v=p[44];label=v[1];body=img('team',label,'cover group-shot')+title(v[2])+par
 // Preserve the old Stilio eyebrow route, now covered by the confirmed lash & brow specialist.
 if(n===4)n=3
 label=p[44][1];body=staffPage(n,a,svc,p)
-action('service/'+(staffServices(n).includes(a)?a:staffServices(n)[0]),T('Vezi serviciul','К услуге'))
+action(direct,T('Programează-te','Записаться'))
 }else if(page==='reviews'){
 let v=p[51];label=v[1];body=title(v[2])+score+tag(v[5])+[6,10,14,18].map((j,k)=>`<article><b>${v[j]}</b><blockquote>${v[j+1]}</blockquote><small>${v[j+2]}</small>${link(['person/0','person/1','person/2','service/mireasa'][k],v[j+3],'accent')}</article>`).join('')+btn(map,v[22])+btn(reviews,v[23])+btn(ig,T('AMME pe Instagram','AMME в Instagram'),'ig')+submittedOpinions()
 }else if(page==='contact'){
@@ -97,13 +97,6 @@ let photos=['room','mirror','products','work','team'];if(!photos[n])n=0
 let next=n===4?'contact':'tour/'+(n+1),caption=T(['Bun venit în Ciocana','La AMME, în fața oglinzii','Îngrijire pentru părul tău','În timpul machiajului','Echipa care te întâmpină'],['Добро пожаловать на Чеканы','У зеркала в AMME','Уход за волосами','Макияж в процессе','Тебя встречает команда'])[n]
 label=m[12];body=`<div class="film">${img(photos[n],caption,'film-photo')}<progress value="${n+1}" max="5"></progress>${title(caption)}<button data-op="pause" ${matchMedia('(prefers-reduced-motion: reduce)').matches?'hidden':''}>${pause?T('Reia','Продолжить'):T('Pauză','Пауза')}</button>${link(next,T('Continuă →','Дальше →'))}</div>`
 if(!building&&!pause&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setTimeout(()=>{navigate(next,true)},4000)
-}
-if(page==='book'&&s&&!s.action){
-let v=p[60+i],name=lang==='ru'?s.rus:s.exact
-label=p[108][1]
-let groupLabel=['Hairstyle','Manichiură/Pedichiură','Hairstyle',['gene','duo'].includes(id)?T('Gene','Ресницы'):T('Sprâncene','Брови'),T('Machiaj','Макияж')][g]
-body=tag(T('Serviciul ales','Твоя услуга'))+title(v[3])+`<strong>${displayRate(id,v[4])}</strong>`+(id==='test'?para(strand()):g===0&&id!=='consult'?para(dye()):'')+(id==='consult'?para(T('La consultație discutăm nuanța și costul vopsirii. Testul pe șuviță este un serviciu separat.','На консультации обсудим оттенок и стоимость окрашивания. Тест на пряди — отдельная услуга.')):para(advance()))+tag(T('În catalogul Stilio','В каталоге Stilio'))+para(T('Copiază denumirea și caut-o în Stilio, la „'+groupLabel+'”. Alege specialista și ora, apoi confirmă în Stilio.','Вставь это название в поиск Stilio. Часть услуг указана на румынском. Выбери услугу, мастера и время, затем подтверди запись.'))+`<button class="btn copy" data-op="copy">${icon('copy')}<span>${name}</span></button><small role="status">${T('Apasă pentru a copia','Нажми, чтобы скопировать')}</small>`+para(T('Compară durata și tariful înainte de confirmare.','Сверь время и стоимость перед подтверждением.'))+row('service/'+s.id,T('Înapoi la detalii','К описанию услуги'))+row('search',p[108][2])
-action(st,T('Continuă în Stilio','Перейти в Stilio'))
 }
 if(page==='privacy'){
 label=T('Confidențialitate','Конфиденциальность')

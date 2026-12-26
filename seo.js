@@ -17,7 +17,6 @@ function parentFor(r){
  const [type,k]=r.split('/')
  if(type==='service')return 'cat/'+cats.indexOf(catalog.find(x=>x.id===k)?.group)
  if(type==='person')return 'team'
- if(type==='book')return 'service/'+k
  if(type==='album')return placeIDs.includes(k)?'photos':filmIDs.includes(k)?'videos':'gallery'
  if(type==='cat')return 'search'
  return 'home'
@@ -28,7 +27,6 @@ function stablePage(r){
  if(kind==='person'&&listed('person/'+k))return 'person/'+k
  if(kind==='album'&&k?.startsWith('staff'))return 'person/'+k.slice(5)
  if(kind==='gallery'||kind==='work')return 'gallery'
- if(kind==='book'&&listed('service/'+k))return 'service/'+k
  if(kind==='guide'&&listed('cat/'+k))return 'cat/'+k
  if(kind==='quiz'||kind==='idea')return 'search'
  if(kind==='tour')return 'photos'

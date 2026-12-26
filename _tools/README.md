@@ -12,6 +12,12 @@ python3 _tools/media.py .
 
 Generatorul și testele de căutare și navigare folosesc Node.js 20 sau mai recent. Verificatorul HTML necesită Python 3.10+. Pentru fișierele media sunt necesare Pillow, ffprobe și ffmpeg. Pentru proba suplimentară de browser rulează `node _tools/ui.cjs` într-un mediu cu Playwright și Chromium. Testul servește doar pe localhost și nu trimite rezervări. La schimbarea fișierelor media, actualizează _tools/dimensions.json cu `python3 _tools/media.py . --write-dimensions`. La o revizie nouă schimbă și versiunea resurselor din build.cjs.
 
+## Linkurile de programare
+
+Pagina unui serviciu deschide `https://booking.stilio.app/<limba>/L1_ujT?serviceName=<denumirea din Stilio>`, cu serviciul deja bifat. Denumirea trebuie să fie identică cu cea din Stilio în limba respectivă, inclusiv spațiul de la final. Dacă nu se potrivește, Stilio deschide lista generală fără nicio eroare. După orice redenumire în Stilio, actualizează _tools/stilio.json și câmpurile exact și rus din content.js, apoi deschide linkul. Testul routes.cjs compară cele două fișiere, dar nu citește Stilio. AirTouch și balayage deschid consultația de coloristică. Consultația pentru vopsire într-o nuanță rămâne la telefon.
+
+Pagina unei specialiste deschide pagina ei din Stilio. De acolo, „Programează-te” la un serviciu duce direct la calendar. Stilio nu are un link care să aleagă și specialista, și serviciul.
+
 ## Export separat pentru amme.md
 
 ```sh
@@ -23,7 +29,7 @@ Exportul se face într-un director separat, curat. Include sitemap, robots și r
 
 ## Măsurare
 
-Acțiunile emit local evenimente amme:metric. Căutările și datele de contact ale vizitatorilor nu se trimit. Evenimentele pot fi preluate din dataLayer doar când acesta există și integrarea de consimțământ a site-ului setează window.ammeAnalyticsConsent la true. Nu se încarcă trackere în această versiune. Evenimentele sunt amme_service_view, amme_booking_start, amme_booking_out, amme_left_before_stilio, amme_empty_search, amme_call, amme_directions, amme_profile și amme_message. În rapoarte, separă ieșirea spre catalog de confirmarea în Stilio.
+Acțiunile emit local evenimente amme:metric. Căutările și datele de contact ale vizitatorilor nu se trimit. Evenimentele pot fi preluate din dataLayer doar când acesta există și integrarea de consimțământ a site-ului setează window.ammeAnalyticsConsent la true. Nu se încarcă trackere în această versiune. Evenimentele sunt amme_service_view, amme_booking_out, amme_empty_search, amme_call, amme_directions, amme_profile și amme_message. În rapoarte, separă ieșirea spre catalog de confirmarea în Stilio.
 
 ## La trecerea pe domeniul final
 

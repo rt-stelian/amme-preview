@@ -4,11 +4,15 @@ const folder=path.resolve(process.argv[2]||path.join(__dirname,'..'))
 const read=f=>fs.readFileSync(path.join(folder,f),'utf8')
 const ctx=vm.createContext({isPreview:true,buildOrigin:'https://rt-stelian.github.io/amme-preview/',matchMedia:()=>({matches:true})})
 for(const f of ['content','search','studio','albums','sizes','seo','app'])vm.runInContext(read(f+'.js'),ctx,{filename:f,timeout:5000})
-const {pages,catalog,view,stablePage,collection,staffServices,staffOrder,pathFor}=vm.runInContext('({pages,catalog,view,stablePage,collection,staffServices,staffOrder,pathFor})',ctx)
+const {pages,catalog,view,stablePage,collection,staffServices,staffOrder,pathFor,personBooking}=vm.runInContext('({pages,catalog,view,stablePage,collection,staffServices,staffOrder,pathFor,personBooking})',ctx)
+const stilio=JSON.parse(read('_tools/stilio.json')).servicii
+// Fiecare rubrică din Stilio are exact un serviciu pe site, cu aceleași denumiri în ambele limbi.
+for(const {ro,ru} of stilio)assert.equal(catalog.filter(s=>s.exact===ro&&s.rus===ru).length,1,'Stilio: '+ro)
+assert.deepEqual([...catalog].filter(s=>!stilio.some(x=>x.ro===s.exact)).map(s=>s.id),['balayage','airtouch'])
+const lastLink=dock=>dock.match(/href="([^"]+)"[^>]*>(?:(?!<a ).)*$/s)[1].replace(/&amp;/g,'&')
 const routes=[...Object.keys(pages),'menu','quiz',...Array.from({length:6},(_,n)=>'idea/'+n),
 ...Array.from({length:5},(_,n)=>'guide/'+n),...Array.from({length:11},(_,n)=>'gallery/'+n),
 ...Array.from({length:10},(_,n)=>'work/'+n),...Array.from({length:5},(_,n)=>'tour/'+n),
-...catalog.filter(x=>!x.action).map(x=>'book/'+x.id),
 ...Object.keys(collection()).map(x=>'album/'+x),...staffOrder.flatMap(n=>staffServices(n).map(id=>'person/'+n+'/'+id))]
 let count=0
 for(const lang of ['ro','ru']){
@@ -29,14 +33,26 @@ for(const lang of ['ro','ru']){
    assert.ok(service?.name&&main.includes(service.name),route)
    assert.ok(meta.includes('/'+lang+'/'+route.slice(8)+'.html'),route)
   }else assert.equal(service,undefined,route)
-  if(route.startsWith('book/')){
-   assert.ok(dock.includes('https://stilio.md/'+lang+'/salons/Amme-Hair-and-nail-studio/booking'))
-   assert.match(main,/data-op="copy"/)
-   if(route==='book/consult'){
-     assert.match(main.replace(/\s+/g," "),lang==='ro'?/Gratuită · 15 min/:/Бесплатно · 15 мин/)
-     assert.doesNotMatch(main,/500 MDL|avans|предоплат/i)
-     assert.match(main,lang==='ro'?/Testul pe șuviță/:/Тест на пряди/)
-   }else assert.match(main,lang==='ro'?/avans/:/предоплат/i)
+  if(route.startsWith('service/')){
+   const item=catalog.find(x=>x.id===route.slice(8)),booked=item.action==='consult'?catalog.find(x=>x.id==='consult'):item
+   if(item.action==='call')assert.equal(lastLink(dock),'tel:+37378022111')
+   else{
+    const target=new URL(lastLink(dock))
+    assert.ok(header.includes(lastLink(dock)),route)
+    assert.equal(target.origin+target.pathname,'https://booking.stilio.app/'+lang+'/L1_ujT',route)
+    assert.deepEqual([...target.searchParams],[['serviceName',lang==='ru'?booked.rus:booked.exact]],route)
+    if(booked.id==='consult')assert.doesNotMatch(main,/avans|предоплат/i,route)
+    else assert.match(main,lang==='ro'?/avans/:/предоплат/i,route)
+   }
+  }
+  if(route.startsWith('person/')){
+   const [,n,chosen]=route.split('/'),target=personBooking(n,lang)
+   assert.match(target,new RegExp('^https://stilio\\.md/'+lang+'/salons/Amme-Hair-and-nail-studio/specialist/[a-z0-9-]+$'))
+   assert.equal(lastLink(dock),target,route)
+   assert.ok(header.includes(target),route)
+   assert.ok(main.includes('href="'+target+'"'),route)
+   const item=catalog.find(x=>x.id===chosen)
+   if(item&&!item.action)assert.ok(main.includes((lang==='ru'?item.rus:item.exact).trim()),route)
   }
   for(const [,name] of body.matchAll(/<img [^>]*src="\.\.\/([^"]+)"/g))assert.ok(fs.existsSync(path.join(folder,name)),name)
   for(const [,r] of body.matchAll(/data-route="([^"]+)"/g))assert.ok(fs.existsSync(path.join(folder,pathFor(stablePage(r),lang))),route+' '+r)
