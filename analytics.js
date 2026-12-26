@@ -51,26 +51,44 @@ function setConsent(ok){
  try{localStorage.setItem(consentKey,JSON.stringify({ok,at:Date.now()}))}catch{}
  if(ok){startAnalytics();pageSeen()}else{stopAnalytics();lastView=''}
 }
-function consentButtons(){
- return `<div class="choice"><button data-consent="no">${T('Nu accept','Не принимаю')}</button><button data-consent="yes">${T('Accept','Принимаю')}</button></div>`
-}
-// Pe pagina de confidențialitate alegerea poate fi schimbată oricând.
-function consentPanel(){
- if(!measuring)return ''
- const now=consentChoice()
- return `<p class="consent-now" role="status">${now===null?T('Nu ai ales încă.','Выбор ещё не сделан.'):now?T('Acum: ai acceptat statisticile.','Сейчас: статистика разрешена.'):T('Acum: nu ai acceptat statisticile.','Сейчас: статистика отключена.')}</p>`+consentButtons()
-}
-function consentBar(){
+// Bara urmează modelul de pe liaclinic.md: Setări, Refuză, Acceptă toate.
+function consentBar(settings=false){
  document.querySelector('.cookies')?.remove()
- if(!measuring||consentChoice()!==null||current==='privacy')return
- document.querySelector('header').insertAdjacentHTML('afterend',`<section class="cookies" aria-label="${T('Acord pentru cookie-uri','Согласие на cookie')}"><p>${T('Ne lași să folosim cookie-uri Google Analytics? Vedem ce pagini sunt utile, fără reclame.','Можно использовать cookie Google Analytics? Так мы видим, какие страницы полезны. Без рекламы.')} ${routeLink('privacy',T('Detalii','Подробнее'))}</p>${consentButtons()}</section>`)
+ const now=consentChoice()
+ if(!measuring||now!==null&&!settings)return
+ document.querySelector('footer').insertAdjacentHTML('afterend',`<section class="cookies" aria-label="${T('Acord pentru cookie-uri','Согласие на cookie')}" data-nosnippet>
+<p>${T('Folosim cookie-uri pentru statistici doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики только с твоего согласия. Без них сайт работает так же.')} ${routeLink('privacy',T('Detalii','Подробнее'))}</p>
+${settings?`<fieldset><legend>${T('Setări cookie','Настройки cookie')}</legend>
+<label><input type="checkbox" checked disabled> ${T('Fără acord: păstrăm doar alegerea ta, în browser','Без согласия: только твой выбор, в браузере')}</label>
+<label><input type="checkbox" name="analytics" ${now?'checked':''}> ${T('Statistici: ce pagini se citesc și ce butoane se folosesc (Google Analytics)','Статистика: какие страницы читают и какие кнопки нажимают (Google Analytics)')}</label>
+<button class="save" data-consent="save">${T('Salvează alegerea','Сохранить выбор')}</button></fieldset>`:''}
+<div class="choice">${settings?'':`<button class="settings" data-consent="settings">${T('Setări','Настройки')}</button>`}<button class="accept" data-consent="yes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${T('Acceptă toate','Принять все')}</button><button class="reject" data-consent="no">${T('Refuză','Отклонить')}</button></div></section>`)
+}
+const consentStatus=()=>{const now=consentChoice();return now===null?T('Nu ai ales încă.','Выбор ещё не сделан.'):now?T('Acum: ai acceptat statisticile.','Сейчас: статистика разрешена.'):T('Acum: nu ai acceptat statisticile.','Сейчас: статистика отключена.')}
+const consentSettingsButton=cls=>measuring?`<button class="${cls}" data-consent="settings">${T('Setări cookie','Настройки cookie')}</button>`:''
+// Pe pagina de confidențialitate se vede alegerea și poate fi schimbată oricând.
+const consentPanel=()=>measuring?`<div class="consent"><p role="status">${consentStatus()}</p>${consentSettingsButton('btn')}</div>`:''
+let consentOpener=null
+function closeConsent(){
+ consentBar()
+ const target=consentOpener?.isConnected?consentOpener:document.querySelector('main')
+ target.focus({preventScroll:true});consentOpener=null
 }
 document.addEventListener('click',e=>{
- const choice=e.target.closest('[data-consent]')?.dataset.consent
- if(!choice)return
- setConsent(choice==='yes')
- consentBar()
- if(current==='privacy'){document.querySelector('.consent').innerHTML=consentPanel();document.querySelector(`[data-consent="${choice}"]`).focus()}
- else document.querySelector('main').focus({preventScroll:true})
+ const button=e.target.closest('[data-consent]')
+ if(!button)return
+ const choice=button.dataset.consent
+ if(choice==='settings'){
+  if(!button.closest('.cookies'))consentOpener=button
+  consentBar(true);document.querySelector('.cookies [name=analytics]').focus();return
+ }
+ setConsent(choice==='save'?document.querySelector('.cookies [name=analytics]').checked:choice==='yes')
+ const status=document.querySelector('.consent [role=status]')
+ if(status)status.textContent=consentStatus()
+ closeConsent()
+})
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!e.target.closest?.('.cookies'))return
+ e.preventDefault();closeConsent()
 })
 if(measuring&&consentChoice()===true)startAnalytics()
