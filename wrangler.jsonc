@@ -1,0 +1,6 @@
+{
+  // Exportul pentru amme.md: node _tools/build.cjs production ../amme-export
+  "name": "amme-site",
+  "compatibility_date": "2026-12-18",
+  "assets": { "directory": "../amme-export", "html_handling": "none" }
+}

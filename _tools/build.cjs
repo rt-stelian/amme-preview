@@ -33,6 +33,7 @@ for(const route of Object.keys(pages))for(const lang of ['ro','ru']){
  '<!doctype html><html lang="'+lang+'" data-mode="'+mode+'" data-origin="'+root+'"><head>',
  '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#fcfaf7">',
  meta,
+ ...(preview?[]:['<meta name="google-site-verification" content="Ijh1IU9IXE00T-oj1nKHRrTxAJOvht7YJEshZ-JH_9c">']),
  '<link rel="icon" href="'+new URL(root).pathname+'assets/studio/mark2.webp" type="image/webp">',
  '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
  '<link rel="stylesheet" href="'+prefix+'style.css?v='+version+'">',
@@ -48,7 +49,11 @@ for(const route of Object.keys(pages))for(const lang of ['ro','ru']){
 if(!preview){
  write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+urls.map(url=>'  <url><loc>'+url+'</loc></url>').join('\n')+'\n</urlset>\n')
  write('robots.txt','User-agent: *\nAllow: /\n\nSitemap: '+root+'sitemap.xml\n')
- write('_redirects','/airtouch-balayage /ro/coloristica.html 301\n/tunsori-femei /ro/tunsori-femei.html 301\n/manichiura-pedichiura /ro/manichiura-pedichiura.html 301\n')
+ // Cloudflare: html_handling "none" keeps the .html addresses, so / needs its own rule. Old Tilda addresses, with and without the final slash.
+ const moved={'/airtouch-balayage':'/ro/coloristica.html','/tunsori-femei':'/ro/tunsori-femei.html','/manichiura-pedichiura':'/ro/manichiura-pedichiura.html'}
+ write('_redirects','/ /index.html 200\n'+Object.entries(moved).flatMap(([from,to])=>[from,from+'/'].map(f=>f+' '+to+' 301')).join('\n')+'\n')
+ // Trial address on workers.dev stays out of Google; amme.md is not matched.
+ write('_headers','https://:project.:account.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n')
 }
 console.log(mode,urls.length,'documents',root)
 

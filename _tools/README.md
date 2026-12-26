@@ -27,6 +27,10 @@ python3 _tools/verify.py ../amme-export production
 
 Exportul se face într-un director separat, curat. Include sitemap, robots și reguli 301 în _redirects. Pe o găzduire care nu interpretează _redirects, configurează aceleași trei redirecționări la server. Verifică adresele vechi cu și fără bara finală, răspunsul 301 și destinația finală cu răspuns 200. Nu activa conversia automată a tuturor adreselor .html la alte adrese fără a actualiza și URL-urile canonice. Fiecare pagină are variante în ambele limbi, legate reciproc. Adresele vechi ale aplicației cu #service și parametrul lang sunt acceptate de site.js.
 
+### Cloudflare
+
+wrangler.jsonc publică folderul ../amme-export ca Worker cu fișiere statice, cu html_handling „none”, ca adresele să rămână cu .html. Regula „/ /index.html 200” din _redirects este obligatorie, altfel prima pagină răspunde 404. Pe adresa de probă workers.dev, _headers trimite noindex. Exportul păstrează codul Search Console din pagina veche Tilda. Probă locală: `npx wrangler dev`. Publicare: `npx wrangler deploy`, din contul Cloudflare al salonului.
+
 ## Măsurare
 
 Acțiunile emit local evenimente amme:metric. Căutările și datele de contact ale vizitatorilor nu se trimit. Evenimentele pot fi preluate din dataLayer doar când acesta există și integrarea de consimțământ a site-ului setează window.ammeAnalyticsConsent la true. Nu se încarcă trackere în această versiune. Evenimentele sunt amme_service_view, amme_booking_out, amme_empty_search, amme_call, amme_directions, amme_profile și amme_message. În rapoarte, separă ieșirea spre catalog de confirmarea în Stilio.
