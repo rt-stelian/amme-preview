@@ -35,6 +35,8 @@ Completează gaID cu ID-ul fluxului web (G-…) din proprietatea salonului. Pent
 
 În GA4, la fluxul web, dezactivează „Page changes based on browser history events” din Enhanced measurement. Site-ul trimite singur page_view la fiecare pagină, altfel vizitele s-ar număra de două ori.
 
+Eticheta Google este un container Tag Manager (GTM-MXVJPVT8), a cărui etichetă Google Analytics pornește singură și ignoră gtag('config') din analytics.js. De aceea send_page_view=false, allow_google_signals=false, allow_ad_personalization_signals=false și cookie_expires=31536000 sunt puse și acolo, iar „Allow user-provided data capabilities” este oprit. Orice schimbare la config se face în ambele locuri.
+
 Microsoft Clarity (clarityID, proiectul „amme.md” din contul contact@amme.md) înregistrează vizitele și face hărți de clicuri. Pornește cu ad_Storage refuzat, iar la retragerea acordului se oprește de tot. Câmpul de căutare și rezultatele ei sunt mascate în înregistrări (data-clarity-mask), fiindcă pagina de confidențialitate promite asta. În proiect, păstrează mascarea cel puțin pe „Balanced” și cookie-urile oprite din setări: site-ul le pornește singur după acord.
 
 Evenimente (GA4 și Clarity): amme_booking_out (ieșire spre programarea Stilio), amme_call, amme_directions, amme_message (Instagram sau WhatsApp), amme_profile (profilul Stilio), amme_service_view și amme_empty_search. Parametri: service_id și site_language. Textul căutărilor și datele de contact nu se trimit. În Meta ajung PageView, ViewContent (pagina unui serviciu), Contact (telefon, Instagram sau WhatsApp), FindLocation (hartă) și BookingClick, eveniment propriu pentru ieșirea spre Stilio. O apăsare pe programare nu înseamnă o programare confirmată în Stilio.
