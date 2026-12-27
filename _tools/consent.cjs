@@ -9,7 +9,7 @@ async function open(browser,host,id,pixel='',clarity=''){
  const google=[],meta=[],ms=[]
  await context.route('**/*',r=>{
   const u=new URL(r.request().url())
-  if(/googletagmanager|google-analytics/.test(u.hostname)){google.push(u.href);return r.fulfill({contentType:'text/javascript',body:'document.cookie="_ga=test; path=/; domain=amme.md";document.cookie="_ga_TEST=test; path=/; domain=amme.md"'})}
+  if(/googletagmanager|google-analytics/.test(u.hostname)){google.push(u.href);return r.fulfill({contentType:'text/javascript',body:'document.cookie="_ga=test; path=/; domain=amme.md";document.cookie="_ga_TEST=test; path=/; domain=amme.md";document.cookie="_gcl_au=test; path=/; domain=amme.md"'})}
   // Clarity simulat: păstrează apelurile primite după încărcare.
   if(/clarity\.ms/.test(u.hostname)){ms.push(u.href);return r.fulfill({contentType:'text/javascript',body:'window.clarityCalls=clarity.q.map(a=>Array.from(a));window.clarity=(...a)=>{clarityCalls.push(a)};document.cookie="_clck=test; path=/; domain=amme.md";document.cookie="_clsk=test; path=/; domain=amme.md"'})}
   if(/facebook/.test(u.hostname)){meta.push(u.href);return r.fulfill({contentType:'text/javascript',body:'document.cookie="_fbp=test; path=/; domain=amme.md"'})}
@@ -78,7 +78,7 @@ async function run(){
   assert.equal(t.google.length,1)
   assert.match(await page.locator('.consent [role=status]').innerText(),/^Statistici: acceptate$/)
   const consent=await page.evaluate(()=>window.dataLayer.map(a=>Array.from(a)).filter(a=>a[0]==='consent').map(a=>a.slice(1)))
-  assert.deepEqual(consent,[['default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'}],['update',{analytics_storage:'granted'}]])
+  assert.deepEqual(consent,[['default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'}],['update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied'}]])
 
   await t.at('/ro/airtouch.html?utm_source=instagram')
   // Linkurile externe nu se deschid în test.
@@ -137,15 +137,26 @@ async function run(){
   await q.locator('.cookies [data-consent=yes]').tap()
   await q.waitForFunction(()=>document.cookie.includes('_ga'))
   assert.match(await q.locator('.consent [role=status]').innerText(),/^Statistici: acceptate · Reclame: acceptate$/)
+  // Google Ads: doar cu ambele acorduri, niciodată personalizare; retragerea reclamelor lasă statisticile.
+  const updates=()=>q.evaluate(()=>window.dataLayer.map(a=>Array.from(a)).filter(a=>a[0]==='consent'&&a[1]==='update').map(a=>a[2]))
+  assert.deepEqual(await updates(),[{analytics_storage:'granted',ad_storage:'granted',ad_user_data:'granted'}])
+  assert.match(await q.evaluate(()=>document.cookie),/_gcl_au/)
+  await q.locator('.consent [data-consent=settings]').tap()
+  await q.locator('.cookies [name=ads]').uncheck()
+  await q.locator('[data-consent=save]').tap()
+  assert.deepEqual((await updates()).at(-1),{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied'})
+  assert.doesNotMatch(await q.evaluate(()=>document.cookie),/_gcl_|_fbp/)
+  assert.match(await q.evaluate(()=>document.cookie),/_ga=/)
   assert.deepEqual(t.errors,[])
   await t.context.close()
 
   // Clarity: doar cu statisticile, oprit de tot la retragere, repornit la un nou acord.
   t=await open(b,'amme.md','G-TEST123','123456789012345','testclarity')
   const c=t.page,calls=()=>c.evaluate(()=>window.clarityCalls)
-  await c.addInitScript(()=>{if(!localStorage.getItem('amme-analytics'))localStorage.setItem('amme-analytics',JSON.stringify({v:2,at:Date.now(),stats:true,ads:true}))})
+  await c.addInitScript(()=>{if(!localStorage.getItem('amme-analytics'))localStorage.setItem('amme-analytics',JSON.stringify({v:3,at:Date.now(),stats:true,ads:true}))})
   await t.at('/ro/airtouch.html')
-  assert.ok(await c.locator('.cookies').isVisible(),'acordul dat înainte de Clarity se cere din nou')
+  // Bara intră cu o tranziție scurtă.
+  await c.locator('.cookies').waitFor({state:'visible'}) // acordul dat înainte de Google Ads se cere din nou
   if(process.env.AMME_DEBUG)await c.screenshot({path:process.env.AMME_DEBUG+'cookies3.png'})
   await c.locator('.cookies [data-consent=settings]').tap()
   if(process.env.AMME_DEBUG)await c.screenshot({path:process.env.AMME_DEBUG+'cookies4.png'})
@@ -165,7 +176,7 @@ async function run(){
   await c.locator('.dock a[href^=tel]').tap()
   await c.locator('footer [data-consent=settings]').tap()
   await c.locator('.cookies [data-consent=yes]').tap()
-  assert.deepEqual(await calls(),[['consentv2',{ad_Storage:'denied',analytics_Storage:'granted'}],['event','amme_call'],['stop'],['start']])
+  assert.deepEqual(await calls(),[['consentv2',{ad_Storage:'denied',analytics_Storage:'granted'}],['event','amme_call'],['stop'],['start'],['consentv2',{ad_Storage:'denied',analytics_Storage:'granted'}]])
   assert.equal(t.ms.length,1,'scriptul se încarcă o singură dată')
   await t.at('/')
   await c.locator('main input').fill('manichiura')
