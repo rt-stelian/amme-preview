@@ -9,7 +9,7 @@ if(!preview && (dest===source||dest.startsWith(source+path.sep)))throw Error('Pr
 const root=preview?'https://rt-stelian.github.io/amme-preview/':'https://amme.md/'
 const read=name=>fs.readFileSync(path.join(source,name),'utf8')
 function write(name,str){const out=path.join(dest,name);fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,str)}
-const version='20261227-clarity.2'
+const version='20261227-bara.1'
 const symbols=read('_tools/icons.svg')
 const headFiles=['content.js','search.js','studio.js','albums.js','sizes.js','seo.js','app.js','analytics.js','site.js']
 const sizes='const mediaSizes='+JSON.stringify(JSON.parse(read('_tools/dimensions.json')))+'\n'
@@ -37,7 +37,7 @@ for(const route of Object.keys(pages))for(const lang of ['ro','ru']){
  ...(at=>['<link rel="icon" href="'+at+'favicon.ico" sizes="48x48">','<link rel="icon" href="'+at+'assets/icon.svg" type="image/svg+xml">','<link rel="apple-touch-icon" href="'+at+'assets/apple-touch-icon.png">'])(new URL(root).pathname),
  '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
  '<link rel="stylesheet" href="'+prefix+'style.css?v='+version+'">',
- '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Lora:ital@0;1&amp;display=swap">',
+ '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Onest:wght@400;600&amp;family=Lora:ital@0;1&amp;display=swap">',
  '<noscript><style>.search,.interact,.burger{display:none!important}.media-tiles button{cursor:auto;pointer-events:none}</style></noscript>',
  ...headFiles.map(f=>'<script defer src="'+prefix+f+'?v='+version+'"></script>'),
  '</head><body data-route="'+route+'">'+symbols,
