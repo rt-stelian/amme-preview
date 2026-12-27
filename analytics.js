@@ -1,15 +1,16 @@
 'use strict'
-// Google Analytics 4 și Meta Pixel, încărcate doar după acordul vizitatorului, fiecare cu acordul lui.
+// Google Analytics 4 și Microsoft Clarity (statistici), Meta Pixel (reclame), încărcate doar după acordul vizitatorului, fiecare cu acordul lui.
 // Cât timp un ID e gol, pe amme.md opțiunea lui nu apare și nu se trimite nimic.
 const gaID='G-9H74KWGNTN' // fluxul web amme.md, din proprietatea GA4 a salonului
+const clarityID='zzlz72ovxz' // proiectul „amme.md” din Microsoft Clarity, contul contact@amme.md
 const pixelID='1144286101905450' // setul de date „AMME site” din portofoliul Meta AMME Studio
-const consentKey='amme-analytics',consentVersion=2,consentDays=365
+const consentKey='amme-analytics',consentVersion=3,consentDays=365
 const liveSite=/^(?:www\.)?amme\.md$/.test(location.hostname)
 // Pe adresele de test se vede întrebarea, dar nu se încarcă nimic de la Google sau Meta.
 const offers={stats:!liveSite||/^G-[A-Z0-9]+$/.test(gaID),ads:!liveSite||/^\d{10,20}$/.test(pixelID)}
 const measuring=offers.stats||offers.ads
 const lastView={stats:'',ads:''}
-let consentMemory=null
+let consentMemory=null,clarityOn=false
 
 // {stats,ads} sau null. O opțiune apărută după alegere se întreabă din nou.
 function consentChoice(){
@@ -46,6 +47,21 @@ function stopAnalytics(){
  window['ga-disable-'+gaID]=true
  clearCookies(/^_ga(?:_|$)/)
 }
+function startClarity(){
+ if(!/^[a-z0-9]{6,20}$/.test(clarityID)||clarityOn)return
+ clarityOn=true
+ if(window.clarity){clarity('start');return}
+ const c=window.clarity=function(){(c.q=c.q||[]).push(arguments)}
+ // Fără cookie-uri de reclame Microsoft. Paginile deschise fără reîncărcare le urmărește singur.
+ c('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'})
+ loadScript('https://www.clarity.ms/tag/'+clarityID)
+}
+// Oprim înregistrarea de tot: „consent false” ar continua-o fără cookie-uri.
+function stopClarity(){
+ if(clarityOn)clarity('stop')
+ clarityOn=false
+ clearCookies(/^_cl(?:ck|sk)$/)
+}
 function startPixel(){
  if(window.fbq){fbq('consent','grant');return}
  const n=window.fbq=window._fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)}
@@ -64,7 +80,8 @@ function stopPixel(){
 }
 function applyConsent(){
  if(!liveSite)return
- if(allowed('stats'))startAnalytics();else stopAnalytics()
+ // Clarity ascultă și acordul Google, deci se oprește înaintea lui și pornește după el.
+ if(allowed('stats')){startAnalytics();startClarity()}else{stopClarity();stopAnalytics()}
  if(allowed('ads'))startPixel();else stopPixel()
 }
 const sending=k=>liveSite&&allowed(k)
@@ -80,7 +97,10 @@ function pageSeen(){
 // BookingClick e eveniment propriu: apăsarea duce în Stilio, dar nu confirmă o programare.
 const pixelEvents={booking_out:['trackCustom','BookingClick'],call:['track','Contact'],message:['track','Contact'],directions:['track','FindLocation'],service_view:['track','ViewContent']}
 window.addEventListener('amme:metric',({detail})=>{
- if(sending('stats'))gtag('event','amme_'+detail.event,{...(detail.service&&{service_id:detail.service}),site_language:detail.language})
+ if(sending('stats')){
+  gtag('event','amme_'+detail.event,{...(detail.service&&{service_id:detail.service}),site_language:detail.language})
+  if(clarityOn)clarity('event','amme_'+detail.event)
+ }
  const known=pixelEvents[detail.event]
  if(known&&sending('ads'))fbq(...known,detail.service?{content_ids:[detail.service],content_type:'product'}:{})
 })
@@ -91,7 +111,7 @@ function setConsent(stats,ads){
  applyConsent();pageSeen()
 }
 // Bara urmează modelul de pe liaclinic.md: Setări, Refuză, Acceptă toate.
-const consentText=()=>offers.stats&&offers.ads?T('Folosim cookie-uri pentru statistici și reclame doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики и рекламы только с твоего согласия. Без них сайт работает так же.'):offers.ads?T('Folosim cookie-uri pentru reclame doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для рекламы только с твоего согласия. Без них сайт работает так же.'):T('Folosim cookie-uri pentru statistici doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики только с твоего согласия. Без них сайт работает так же.')
+const consentText=()=>offers.stats&&offers.ads?T('Folosim cookie-uri pentru statistici (cu înregistrarea vizitei) și reclame doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики (с записью визита) и рекламы только с твоего согласия. Без них сайт работает так же.'):offers.ads?T('Folosim cookie-uri pentru reclame doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для рекламы только с твоего согласия. Без них сайт работает так же.'):T('Folosim cookie-uri pentru statistici (cu înregistrarea vizitei) doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики (с записью визита) только с твоего согласия. Без них сайт работает так же.')
 const consentBox=(k,text)=>offers[k]?`<label><input type="checkbox" name="${k}" ${allowed(k)?'checked':''}> ${text}</label>`:''
 function consentBar(settings=false){
  document.querySelector('.cookies')?.remove()
@@ -101,7 +121,7 @@ function consentBar(settings=false){
 <p>${consentText()} ${routeLink('privacy',T('Detalii','Подробнее'))}</p>
 ${settings?`<fieldset><legend>${T('Setări cookie','Настройки cookie')}</legend>
 <label><input type="checkbox" checked disabled> ${T('Fără acord: păstrăm doar alegerea ta, în browser','Без согласия: только твой выбор, в браузере')}</label>
-${consentBox('stats',T('Statistici: ce pagini se citesc și ce butoane se folosesc (Google Analytics)','Статистика: какие страницы читают и какие кнопки нажимают (Google Analytics)'))}
+${consentBox('stats',T('Statistici: ce pagini se citesc, ce butoane se folosesc și înregistrarea vizitei, fără textul scris în căutare (Google Analytics, Microsoft Clarity)','Статистика: какие страницы читают, какие кнопки нажимают и запись визита, без текста из поиска (Google Analytics, Microsoft Clarity)'))}
 ${consentBox('ads',T('Reclame: Meta află ce pagini ai văzut și ce butoane ai apăsat, pentru reclamele AMME pe Facebook și Instagram','Реклама: Meta узнаёт, какие страницы и кнопки ты открываешь, для рекламы AMME в Facebook и Instagram'))}
 <button class="save" data-consent="save">${T('Salvează alegerea','Сохранить выбор')}</button></fieldset>`:''}
 <div class="choice">${settings?'':`<button class="settings" data-consent="settings">${T('Setări','Настройки')}</button>`}<button class="accept" data-consent="yes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${T('Acceptă toate','Принять все')}</button><button class="reject" data-consent="no">${T('Refuză','Отклонить')}</button></div></section>`)

@@ -4,18 +4,20 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const {chromium}=require('playwright')
 const base=path.resolve(process.argv[2]||'../amme-export')
 const types={js:'text/javascript',html:'text/html',css:'text/css',webp:'image/webp',jpg:'image/jpeg',png:'image/png',mp4:'video/mp4'}
-async function open(browser,host,id,pixel=''){
+async function open(browser,host,id,pixel='',clarity=''){
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
- const google=[],meta=[]
+ const google=[],meta=[],ms=[]
  await context.route('**/*',r=>{
   const u=new URL(r.request().url())
   if(/googletagmanager|google-analytics/.test(u.hostname)){google.push(u.href);return r.fulfill({contentType:'text/javascript',body:'document.cookie="_ga=test; path=/; domain=amme.md";document.cookie="_ga_TEST=test; path=/; domain=amme.md"'})}
+  // Clarity simulat: păstrează apelurile primite după încărcare.
+  if(/clarity\.ms/.test(u.hostname)){ms.push(u.href);return r.fulfill({contentType:'text/javascript',body:'window.clarityCalls=clarity.q.map(a=>Array.from(a));window.clarity=(...a)=>{clarityCalls.push(a)};document.cookie="_clck=test; path=/; domain=amme.md";document.cookie="_clsk=test; path=/; domain=amme.md"'})}
   if(/facebook/.test(u.hostname)){meta.push(u.href);return r.fulfill({contentType:'text/javascript',body:'document.cookie="_fbp=test; path=/; domain=amme.md"'})}
   if(u.hostname!==host)return r.abort()
   const file=path.join(base,decodeURIComponent(u.pathname)+(u.pathname.endsWith('/')?'index.html':''))
   if(!fs.existsSync(file))return r.fulfill({status:404,body:''})
   let body=fs.readFileSync(file)
-  if(file.endsWith('analytics.js'))body=body.toString().replace(/const gaID='[^']*'/,`const gaID='${id}'`).replace(/const pixelID='[^']*'/,`const pixelID='${pixel}'`)
+  if(file.endsWith('analytics.js'))body=body.toString().replace(/const gaID='[^']*'/,`const gaID='${id}'`).replace(/const pixelID='[^']*'/,`const pixelID='${pixel}'`).replace(/const clarityID='[^']*'/,`const clarityID='${clarity}'`)
   return r.fulfill({contentType:types[file.split('.').at(-1)]||'application/octet-stream',body})
  })
  const page=await context.newPage(),errors=[]
@@ -23,7 +25,7 @@ async function open(browser,host,id,pixel=''){
  page.setDefaultTimeout(4000)
  const events=()=>page.evaluate(()=>(window.dataLayer||[]).map(a=>Array.from(a)).filter(a=>a[0]==='event').map(a=>[a[1],a[2]]))
  const pixelCalls=()=>page.evaluate(()=>(window.fbq?.queue||[]).map(a=>Array.from(a)))
- return {context,page,google,meta,pixelCalls,errors,events,at:p=>page.goto('https://'+host+p)}
+ return {context,page,google,meta,ms,pixelCalls,errors,events,at:p=>page.goto('https://'+host+p)}
 }
 async function run(){
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined})
@@ -33,10 +35,10 @@ async function run(){
   assert.equal(await t.page.locator('.cookies').count(),0,'fără ID nu apare întrebarea')
   await t.context.close()
 
-  t=await open(b,'amme-site.example.workers.dev','G-TEST123','123456789012345')
+  t=await open(b,'amme-site.example.workers.dev','G-TEST123','123456789012345','testclarity')
   await t.at('/')
   await t.page.locator('[data-consent=yes]').tap()
-  assert.deepEqual([t.google,t.meta],[[],[]],'adresa de probă nu trimite nimic')
+  assert.deepEqual([t.google,t.meta,t.ms],[[],[],[]],'adresa de probă nu trimite nimic')
   await t.context.close()
 
   t=await open(b,'amme.md','G-TEST123')
@@ -101,7 +103,7 @@ async function run(){
   const before=(await t.events()).length
   await page.locator('footer a[data-route=contact]').first().tap()
   assert.equal((await t.events()).length,before,'nimic după retragere')
-  assert.deepEqual(t.meta,[],'fără ID, Meta nu se încarcă')
+  assert.deepEqual([t.meta,t.ms],[[],[]],'fără ID, Meta și Clarity nu se încarcă')
   assert.deepEqual(t.errors,[])
   await t.context.close()
 
@@ -135,6 +137,39 @@ async function run(){
   await q.locator('.cookies [data-consent=yes]').tap()
   await q.waitForFunction(()=>document.cookie.includes('_ga'))
   assert.match(await q.locator('.consent [role=status]').innerText(),/^Statistici: acceptate · Reclame: acceptate$/)
+  assert.deepEqual(t.errors,[])
+  await t.context.close()
+
+  // Clarity: doar cu statisticile, oprit de tot la retragere, repornit la un nou acord.
+  t=await open(b,'amme.md','G-TEST123','123456789012345','testclarity')
+  const c=t.page,calls=()=>c.evaluate(()=>window.clarityCalls)
+  await c.addInitScript(()=>{if(!localStorage.getItem('amme-analytics'))localStorage.setItem('amme-analytics',JSON.stringify({v:2,at:Date.now(),stats:true,ads:true}))})
+  await t.at('/ro/airtouch.html')
+  assert.ok(await c.locator('.cookies').isVisible(),'acordul dat înainte de Clarity se cere din nou')
+  if(process.env.AMME_DEBUG)await c.screenshot({path:process.env.AMME_DEBUG+'cookies3.png'})
+  await c.locator('.cookies [data-consent=settings]').tap()
+  if(process.env.AMME_DEBUG)await c.screenshot({path:process.env.AMME_DEBUG+'cookies4.png'})
+  await c.locator('.cookies [name=ads]').check()
+  await c.locator('[data-consent=save]').tap()
+  await c.waitForFunction(()=>document.cookie.includes('_fbp'))
+  assert.deepEqual(t.ms,[],'Clarity nu pornește doar cu reclamele')
+  await c.locator('footer [data-consent=settings]').tap()
+  await c.locator('.cookies [data-consent=yes]').tap()
+  await c.waitForFunction(()=>document.cookie.includes('_clck'))
+  assert.deepEqual(t.ms,['https://www.clarity.ms/tag/testclarity'])
+  await c.evaluate(()=>window.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&!a.dataset.route)e.preventDefault()}))
+  await c.locator('.dock a[href^=tel]').tap()
+  await c.locator('footer [data-consent=settings]').tap()
+  await c.locator('.cookies [data-consent=no]').tap()
+  assert.equal(await c.evaluate(()=>document.cookie),'')
+  await c.locator('.dock a[href^=tel]').tap()
+  await c.locator('footer [data-consent=settings]').tap()
+  await c.locator('.cookies [data-consent=yes]').tap()
+  assert.deepEqual(await calls(),[['consentv2',{ad_Storage:'denied',analytics_Storage:'granted'}],['event','amme_call'],['stop'],['start']])
+  assert.equal(t.ms.length,1,'scriptul se încarcă o singură dată')
+  await t.at('/')
+  await c.locator('main input').fill('manichiura')
+  await c.waitForSelector('#results[data-clarity-mask=true] a')
   assert.deepEqual(t.errors,[])
   console.log('consent, events, withdrawal OK')
  }finally{await b.close()}
