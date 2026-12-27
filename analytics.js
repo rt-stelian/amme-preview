@@ -111,7 +111,7 @@ function setConsent(stats,ads){
  applyConsent();pageSeen()
 }
 // Bara urmează modelul de pe liaclinic.md: Setări, Refuză, Acceptă toate.
-const consentText=()=>offers.stats&&offers.ads?T('Folosim cookie-uri pentru statistici (cu înregistrarea vizitei) și reclame doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики (с записью визита) и рекламы только с твоего согласия. Без них сайт работает так же.'):offers.ads?T('Folosim cookie-uri pentru reclame doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для рекламы только с твоего согласия. Без них сайт работает так же.'):T('Folosim cookie-uri pentru statistici (cu înregistrarea vizitei) doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики (с записью визита) только с твоего согласия. Без них сайт работает так же.')
+const consentText=()=>offers.stats&&offers.ads?T('Folosim cookie-uri pentru statistici și reclame doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики и рекламы только с твоего согласия. Без них сайт работает так же.'):offers.ads?T('Folosim cookie-uri pentru reclame doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для рекламы только с твоего согласия. Без них сайт работает так же.'):T('Folosim cookie-uri pentru statistici doar dacă ești de acord. Site-ul funcționează la fel și fără ele.','Мы используем cookie для статистики только с твоего согласия. Без них сайт работает так же.')
 const consentBox=(k,text)=>offers[k]?`<label><input type="checkbox" name="${k}" ${allowed(k)?'checked':''}> ${text}</label>`:''
 function consentBar(settings=false){
  document.querySelector('.cookies')?.remove()
@@ -121,7 +121,7 @@ function consentBar(settings=false){
 <p>${consentText()} ${routeLink('privacy',T('Detalii','Подробнее'))}</p>
 ${settings?`<fieldset><legend>${T('Setări cookie','Настройки cookie')}</legend>
 <label><input type="checkbox" checked disabled> ${T('Fără acord: păstrăm doar alegerea ta, în browser','Без согласия: только твой выбор, в браузере')}</label>
-${consentBox('stats',T('Statistici: ce pagini se citesc, ce butoane se folosesc și înregistrarea vizitei, fără textul scris în căutare (Google Analytics, Microsoft Clarity)','Статистика: какие страницы читают, какие кнопки нажимают и запись визита, без текста из поиска (Google Analytics, Microsoft Clarity)'))}
+${consentBox('stats',T('Statistici: ce pagini se citesc și ce butoane se folosesc (Google Analytics)','Статистика: какие страницы читают и какие кнопки нажимают (Google Analytics)'))}
 ${consentBox('ads',T('Reclame: Meta află ce pagini ai văzut și ce butoane ai apăsat, pentru reclamele AMME pe Facebook și Instagram','Реклама: Meta узнаёт, какие страницы и кнопки ты открываешь, для рекламы AMME в Facebook и Instagram'))}
 <button class="save" data-consent="save">${T('Salvează alegerea','Сохранить выбор')}</button></fieldset>`:''}
 <div class="choice">${settings?'':`<button class="settings" data-consent="settings">${T('Setări','Настройки')}</button>`}<button class="accept" data-consent="yes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${T('Acceptă toate','Принять все')}</button><button class="reject" data-consent="no">${T('Refuză','Отклонить')}</button></div></section>`)
