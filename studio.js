@@ -10,7 +10,7 @@ const bookable=s=>s.action==='consult'?catalog.find(x=>x.id==='consult'):s
 const personBooking=(n,l)=>'https://stilio.md/'+l+'/salons/Amme-Hair-and-nail-studio/specialist/'+experts()[n].stilio
 const whatsappURL='https://wa.me/37378022111'
 const whatsappButton=()=>btn(whatsappURL,T('Scrie pe WhatsApp','Написать в WhatsApp'))
-const mailAddress='mariabeautycenter95@gmail.com'
+const mailAddress='contact@amme.md'
 const mailURL='mailto:'+mailAddress
 const legalName='Maria Beauty SRL', legalID='1023600045029'
 const staffOrder=[0,1,2,3,5]
