@@ -73,7 +73,8 @@ function pageSeen(){
   if(!sending(k)||lastView[k]===location.pathname)continue
   lastView[k]=location.pathname
   if(k==='stats')gtag('event','page_view',{page_title:document.title,page_location:location.href,site_language:lang})
-  else fbq('track','PageView')
+  // track('PageView') pleacă o singură dată pe încărcare; trackSingle merge la fiecare pagină deschisă.
+  else fbq('trackSingle',pixelID,'PageView')
  }
 }
 // BookingClick e eveniment propriu: apăsarea duce în Stilio, dar nu confirmă o programare.

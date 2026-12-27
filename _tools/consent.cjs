@@ -124,7 +124,7 @@ async function run(){
   await q.locator('footer a[href*="google.com/maps"]').first().tap()
   await q.locator('footer a[data-route=contact]').first().tap()
   const service={content_ids:['airtouch'],content_type:'product'}
-  assert.deepEqual(await t.pixelCalls(),[['set','autoConfig',false,'123456789012345'],['init','123456789012345'],['track','PageView'],['trackCustom','BookingClick',service],['track','Contact',service],['track','FindLocation',service],['track','PageView']])
+  assert.deepEqual(await t.pixelCalls(),[['set','autoConfig',false,'123456789012345'],['init','123456789012345'],['trackSingle','123456789012345','PageView'],['trackCustom','BookingClick',service],['track','Contact',service],['track','FindLocation',service],['trackSingle','123456789012345','PageView']])
   await q.locator('footer [data-consent=settings]').tap()
   await q.locator('.cookies [data-consent=no]').tap()
   assert.equal(await q.evaluate(()=>document.cookie),'')
